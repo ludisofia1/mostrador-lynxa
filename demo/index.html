@@ -1,0 +1,3739 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <!-- Refuerza el aviso de color-scheme del CSS: algunos navegadores
+       miran esta etiqueta y no la propiedad. -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema Negocio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ============ Celular: barra superior y fondo del menú ============
+     Solo se ven en pantallas chicas (ver "Menú del celular" en estilos.css).
+     En la compu no existen: el menú de la izquierda sigue como siempre. -->
+<header class="topbar-movil" id="topbarMovil">
+  <button type="button" class="btn-menu" id="btnMenu" aria-label="Abrir el menú"
+          aria-expanded="false" aria-controls="menuLateral">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <span class="topbar-titulo" id="topbarTitulo">Sistema</span>
+  <span class="topbar-caja" id="topbarCaja" title="Número de caja de este equipo"></span>
+  <span class="topbar-usuario" id="topbarUsuario" hidden>
+    <span class="topbar-inicial" id="topbarInicial" aria-hidden="true"></span>
+    <span class="topbar-nombre" id="topbarNombre"></span>
+  </span>
+</header>
+<div class="drawer-fondo" id="drawerFondo"></div>
+
+<div class="app">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="menuLateral">
+    <div class="marca">
+      <img class="marca-logo-img" id="marcaLogoImg" alt="Logo del comercio" hidden>
+      <h1 class="marca-logo" id="marcaLogoTexto">Sistema</h1>
+      <p class="marca-comercio" id="nombreComercio">&nbsp;</p>
+    </div>
+
+    <nav class="nav" aria-label="Secciones">
+      <button class="nav-item" data-vista="panel" aria-current="page">
+        <span class="glifo">01</span> Panel
+      </button>
+
+      <!-- Catálogo e inventario: la base de todo -->
+      <button class="nav-item" data-vista="articulos">
+        <span class="glifo">02</span> Artículos
+      </button>
+
+      <div class="nav-grupo" data-grupo="stock">
+        <button class="nav-item nav-item-grupo" data-vista="stock">
+          <span class="glifo">03</span> Stock
+          <span class="nav-flecha">▸</span>
+        </button>
+        <div class="nav-submenu">
+          <button class="nav-subitem" data-stock-ir="ingreso">Compras</button>
+          <button class="nav-subitem" data-stock-ir="ajuste">Ajuste manual</button>
+          <button class="nav-subitem" data-stock-ir="recuento">Recuento</button>
+          <button class="nav-subitem" data-stock-ir="salida">Salida</button>
+          <button class="nav-subitem" data-stock-ir="movimientos">Movimientos</button>
+        </div>
+      </div>
+
+      <!-- Operación del día a día: vender, cobrar, atender cambios -->
+      <button class="nav-item" data-vista="venta">
+        <span class="glifo">04</span> Venta
+      </button>
+      <button class="nav-item" data-vista="caja">
+        <span class="glifo">05</span> Caja
+      </button>
+
+      <button class="nav-item" data-vista="cambios">
+        <span class="glifo">06</span> Cambios y devoluciones
+      </button>
+      <button class="nav-item" data-vista="vales">
+        <span class="glifo">07</span> Vales
+      </button>
+      <div class="nav-grupo solo-admin" data-grupo="finanzas">
+        <button class="nav-item nav-item-grupo" data-vista="finanzas">
+          <span class="glifo">08</span> Finanzas
+          <span class="nav-flecha">▸</span>
+        </button>
+        <div class="nav-submenu">
+          <button class="nav-subitem" data-finanzas-ir="gasto">Cargar gasto</button>
+          <button class="nav-subitem" data-finanzas-ir="historial">Historial de gastos</button>
+          <button class="nav-subitem" data-finanzas-ir="movimientos">Movimientos</button>
+        </div>
+      </div>
+
+      <!-- Mirar para atrás, y configuración -->
+      <div class="nav-grupo solo-admin" data-grupo="reportes">
+        <button class="nav-item nav-item-grupo" data-vista="reportes">
+          <span class="glifo">09</span> Reportes
+          <span class="nav-flecha">▸</span>
+        </button>
+        <div class="nav-submenu">
+          <button class="nav-subitem" data-reporte-ir="ventas">Ventas</button>
+          <button class="nav-subitem" data-reporte-ir="ranking">Ranking</button>
+          <button class="nav-subitem" data-reporte-ir="valorizado">Valor del stock</button>
+          <button class="nav-subitem" data-reporte-ir="reposicion">Reposición</button>
+          <button class="nav-subitem" data-reporte-ir="operativo">Vendedores y horarios</button>
+          <button class="nav-subitem solo-arca" data-reporte-ir="libro-iva">Libro IVA</button>
+        </div>
+      </div>
+
+      <div class="nav-grupo solo-admin" data-grupo="ajustes">
+        <button class="nav-item nav-item-grupo" data-vista="ajustes">
+          <span class="glifo">10</span> Ajustes
+          <span class="nav-flecha">▸</span>
+        </button>
+        <div class="nav-submenu">
+          <button class="nav-subitem" data-ajustes-ir="datos">Datos del comercio</button>
+          <button class="nav-subitem" data-ajustes-ir="usuarios">Usuarios</button>
+          <button class="nav-subitem" data-ajustes-ir="apariencia">Apariencia</button>
+          <button class="nav-subitem solo-arca" data-ajustes-ir="arca">Facturación electrónica</button>
+          <button class="nav-subitem" data-ajustes-ir="backups">Copias de seguridad</button>
+          <button class="nav-subitem solo-licencia" data-ajustes-ir="licencia">Licencia</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sesion-usuario" id="sesionUsuario" hidden>
+      <span class="sesion-nombre" id="sesionNombre"></span>
+      <button class="btn-salir" id="btnSalir" title="Cerrar sesión">Salir</button>
+    </div>
+
+    <div class="estado-turno" id="estadoTurno">
+      <span class="punto"></span>
+      <span id="estadoTurnoTexto">Caja cerrada</span>
+    </div>
+
+    <div class="sidebar-pie">
+      <button class="chip-caja" id="chipCaja" title="Cambiar el número de caja de esta computadora">
+        Caja 1
+      </button>
+      <span class="chip chip-alerta solo-arca" id="chipProduccion" hidden
+            title="Las facturas que se emiten son REALES, con validez fiscal">Facturas reales</span>
+      <span class="version">v5.14.2</span>
+      <button class="btn-icono" id="btnTema" title="Cambiar entre claro y oscuro"
+              aria-label="Cambiar tema">◐</button>
+    </div>
+    <!-- v5.12.9: firma de quien hizo el sistema -->
+    <div class="firma-sistema">
+      <img src="img/lynxa.png" alt="" width="34" height="34">
+      <span>Sistema <b>LYNXA</b></span>
+    </div>
+  </aside>
+
+  <!-- ============ Contenido ============ -->
+  <main class="contenido">
+
+    <!-- v5.13.0: aviso de la licencia (prueba, vencimiento, otra compu, solo mirar) -->
+    <div class="aviso-licencia" id="avisoLicencia" hidden>
+      <span id="avisoLicenciaTexto"></span>
+      <button class="btn" id="btnAvisoLicencia">Activar licencia</button>
+    </div>
+
+    <!-- ---------- Panel ---------- -->
+    <section class="vista" id="vista-panel">
+      <header class="barra">
+        <div>
+          <h2>Panel</h2>
+          <p class="sub" id="fechaHoy"></p>
+        </div>
+        <button class="btn btn-sutil" id="btnRefrescarPanel">Actualizar</button>
+      </header>
+
+      <div class="panel">
+        <div class="kpis">
+          <div class="kpi">
+            <p class="kpi-rotulo">Artículos activos</p>
+            <p class="kpi-valor" id="kpiArticulos">—</p>
+            <p class="kpi-nota">Dados de alta en el sistema</p>
+          </div>
+          <div class="kpi" id="kpiBajoStockCaja">
+            <p class="kpi-rotulo">Bajo stock</p>
+            <p class="kpi-valor" id="kpiBajoStock">—</p>
+            <p class="kpi-nota">En o por debajo del mínimo</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Inventario a costo</p>
+            <p class="kpi-valor" id="kpiCosto">—</p>
+            <p class="kpi-nota">Lo que hay invertido en mercadería</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Inventario a venta</p>
+            <p class="kpi-valor" id="kpiVenta">—</p>
+            <p class="kpi-nota">Lo que vale si se vende todo</p>
+          </div>
+        </div>
+
+        <div class="seccion-titulo">
+          <h3>Hay que reponer</h3>
+          <span class="conteo" id="conteoReponer"></span>
+        </div>
+
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="col-descripcion">Artículo</th>
+                <th>Rubro</th>
+                <th class="num">Stock</th>
+                <th class="num">Mínimo</th>
+                <th class="num">Precio</th>
+              </tr>
+            </thead>
+            <tbody id="tablaReponer"></tbody>
+          </table>
+          <div class="vacio" id="vacioReponer" hidden>
+            <p class="titulo">No falta nada</p>
+            <p>Todos los artículos están por encima del mínimo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Venta ---------- -->
+    <section class="vista" id="vista-venta" hidden>
+      <header class="barra">
+        <div>
+          <h2>Venta</h2>
+          <p class="sub" id="ventaSub">—</p>
+        </div>
+        <div class="acciones">
+          <button class="btn btn-sutil" id="btnVaciar">Vaciar</button>
+        </div>
+      </header>
+
+      <div class="panel">
+
+        <div class="bloqueo" id="bloqueoVenta" hidden>
+          <p class="titulo">La caja está cerrada</p>
+          <p>Abrila acá mismo y seguí vendiendo. Vas a abrirla como <strong id="ventaUsuarioActual">—</strong>.</p>
+          <div class="grilla">
+            <div class="campo">
+              <label for="ventaInicial">Fondo de caja</label>
+              <input type="number" id="ventaInicial" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+          </div>
+          <button class="btn btn-principal" id="btnAbrirDesdeVenta"
+                  style="margin-top:18px">Abrir caja</button>
+          <p class="ayuda" style="margin-top:14px">
+            El turno registra qué usuario atiende y con cuánta plata arranca el cajón.
+            Si querés ver el detalle o los turnos anteriores, están en Caja.
+          </p>
+        </div>
+
+        <div class="barra-turno" id="barraTurno" hidden>
+          <div class="bt-quien">
+            <span class="bt-punto"></span>
+            <div>
+              <div class="bt-nombre" id="btResponsable">—</div>
+              <div class="bt-meta" id="btMeta">—</div>
+            </div>
+          </div>
+          <div class="bt-metricas">
+            <div>
+              <span class="kpi-rotulo">Vendido</span>
+              <span class="num" id="btVendido">$ 0</span>
+            </div>
+            <div>
+              <span class="kpi-rotulo">En el cajón</span>
+              <span class="num" id="btEfectivo">$ 0</span>
+            </div>
+          </div>
+          <div class="bt-acciones">
+            <button class="btn btn-sutil" id="btnIngresoVenta">Ingreso</button>
+            <button class="btn btn-sutil" id="btnEgresoVenta">Retiro</button>
+            <button class="btn btn-sutil" id="btnVerCaja">Ver caja</button>
+          </div>
+        </div>
+
+        <div class="pos" id="pos">
+          <div class="pos-izq">
+            <div class="cliente-venta">
+              <span class="cliente-venta-rotulo">Cliente</span>
+              <div class="cliente-venta-datos">
+                <span class="cliente-venta-nombre" id="ventaClienteNombre">Genérico</span>
+                <span class="cliente-venta-fiscal" id="ventaClienteFiscal" hidden></span>
+              </div>
+              <button class="btn btn-sutil" id="btnCambiarCliente">Cambiar</button>
+            </div>
+
+            <div class="buscador buscador-pos">
+              <span class="lupa">⌕</span>
+              <input type="text" id="posBuscar" autocomplete="off"
+                     placeholder="Escaneá el código o escribí para buscar">
+              <div class="sugerencias" id="posSugerencias" hidden></div>
+            </div>
+
+            <div class="tabla-marco">
+              <table class="tarjetas">
+                <thead>
+                  <tr>
+                    <th class="col-descripcion">Artículo</th>
+                    <th class="num">Precio</th>
+                    <th class="centro">Cantidad</th>
+                    <th class="num">Subtotal</th>
+                    <th class="num"></th>
+                  </tr>
+                </thead>
+                <tbody id="tablaCarrito"></tbody>
+              </table>
+              <div class="vacio" id="carritoVacio">
+                <p class="titulo">Carrito vacío</p>
+                <p>Escaneá un producto o buscalo por nombre para empezar.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pos-der">
+            <div class="totales">
+              <div class="total-fila">
+                <span>Subtotal</span>
+                <span class="num" id="posSubtotal">$ 0</span>
+              </div>
+              <div class="total-fila">
+                <label for="posDescuento">Descuento %</label>
+                <div class="descuento-control">
+                  <input type="number" id="posDescuento" class="num" min="0" max="100" step="0.1" value="0" autocomplete="off">
+                  <span class="descuento-monto" id="posDescuentoMonto"></span>
+                </div>
+              </div>
+              <div class="total-fila total-grande">
+                <span>Total</span>
+                <span class="num" id="posTotal">$ 0</span>
+              </div>
+              <p class="conteo-items" id="posItems">0 artículos</p>
+              <button class="btn btn-principal ancho" id="btnCobrar2">Cobrar</button>
+              <p class="ayuda-teclas">
+                <b>F2</b> cobrar · <b>Esc</b> limpia el buscador
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Artículos ---------- -->
+    <section class="vista" id="vista-articulos" hidden>
+      <header class="barra">
+        <div>
+          <h2>Artículos</h2>
+          <p class="sub">Alta, edición y baja del catálogo</p>
+        </div>
+        <div class="acciones">
+          <button class="btn btn-sutil" id="btnRubrosMarcas">Rubros y marcas</button>
+          <button class="btn btn-sutil" id="btnActualizarPrecios">Actualizar precios</button>
+          <button class="btn btn-principal" id="btnNuevo">Nuevo artículo</button>
+        </div>
+      </header>
+
+      <div class="panel">
+        <div class="herramientas">
+          <div class="buscador">
+            <span class="lupa">⌕</span>
+            <input type="text" id="buscar" autocomplete="off"
+                   placeholder="Buscar por descripción, marca o código">
+          </div>
+          <span class="pista">Enter busca el código de barras exacto</span>
+          <label class="check-inline">
+            <input type="checkbox" id="verBajas">
+            Mostrar dados de baja
+          </label>
+        </div>
+
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="col-descripcion">Artículo</th>
+                <th>Rubro</th>
+                <th class="num">Costo</th>
+                <th class="num">Venta</th>
+                <th class="num">Stock</th>
+                <th class="centro">Estado</th>
+                <th class="num">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaArticulos"></tbody>
+          </table>
+          <div class="vacio" id="vacioArticulos" hidden>
+            <p class="titulo">No hay artículos que coincidan</p>
+            <p>Probá con otro texto o cargá uno nuevo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Caja ---------- -->
+    <section class="vista" id="vista-caja" hidden>
+      <header class="barra">
+        <div>
+          <h2>Caja</h2>
+          <p class="sub" id="cajaSub">—</p>
+        </div>
+        <div class="acciones" id="accionesCaja" hidden>
+          <button class="btn btn-sutil" id="btnIngreso">Ingreso</button>
+          <button class="btn btn-sutil" id="btnEgreso">Retiro</button>
+          <button class="btn" id="btnCerrarTurno">Cerrar turno</button>
+          <span class="turno-de" id="cajaTurnoDe" hidden></span>
+        </div>
+      </header>
+
+      <div class="panel">
+
+        <!-- Sin turno abierto -->
+        <div class="bloqueo" id="abrirCaja" hidden>
+          <p class="titulo">No hay ninguna caja abierta</p>
+          <p>
+            Los turnos se abren desde Venta, que es donde vas a estar parada
+            cuando arranque el día. Acá vas a ver el arqueo mientras esté abierta.
+          </p>
+          <button class="btn btn-principal" id="btnIrAVenta">Ir a Venta</button>
+        </div>
+
+        <!-- Con turno abierto -->
+        <div id="cajaAbierta" hidden>
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi-rotulo">Vendido en el turno</p>
+              <p class="kpi-valor" id="cajaVendido">—</p>
+              <p class="kpi-nota" id="cajaCantVentas">—</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Ventas sin IVA</p>
+              <p class="kpi-valor" id="cajaRentabilidad">—</p>
+              <p class="kpi-nota">Vendido menos IVA</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Efectivo esperado</p>
+              <p class="kpi-valor" id="cajaEfectivo">—</p>
+              <p class="kpi-nota">Lo que tendría que haber en el cajón</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Tarjeta</p>
+              <p class="kpi-valor" id="cajaTarjeta">—</p>
+              <p class="kpi-nota">No entra al cajón</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Transferencia</p>
+              <p class="kpi-valor" id="cajaTransferencia">—</p>
+              <p class="kpi-nota">No entra al cajón</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Vale</p>
+              <p class="kpi-valor" id="cajaVale">—</p>
+              <p class="kpi-nota">No entra al cajón</p>
+            </div>
+          </div>
+
+          <div class="dos-columnas">
+            <div>
+              <div class="seccion-titulo">
+                <h3>Movimientos del turno</h3>
+                <span class="conteo" id="conteoMovimientos"></span>
+              </div>
+              <div class="tabla-marco">
+                <table class="tarjetas">
+                  <thead>
+                    <tr>
+                      <th class="num">Hora</th>
+                      <th>Concepto</th>
+                      <th class="num">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaMovimientos"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <div class="seccion-titulo">
+                <h3>Ventas del turno</h3>
+                <span class="conteo" id="conteoVentasTurno"></span>
+              </div>
+              <div class="tabla-marco">
+                <table class="tarjetas">
+                  <thead>
+                    <tr>
+                      <th class="num">N°</th>
+                      <th class="num">Hora</th>
+                      <th>Artículos</th>
+                      <th>Pago</th>
+                      <th class="num">Total</th>
+                      <th class="num"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaVentasTurno"></tbody>
+                </table>
+                <div class="vacio" id="vacioVentasTurno" hidden>
+                  <p class="titulo">Todavía no vendiste nada</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:32px">
+          <h3>Turnos anteriores</h3>
+        </div>
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="num">N°</th>
+                <th class="num">Caja</th>
+                <th>Responsable</th>
+                <th class="num">Apertura</th>
+                <th class="num">Cierre</th>
+                <th class="num">Esperado</th>
+                <th class="num">Contado</th>
+                <th class="num">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody id="tablaTurnos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Cambios y devoluciones ---------- -->
+    <section class="vista" id="vista-cambios" hidden>
+      <header class="barra">
+        <div>
+          <h2>Cambios y devoluciones</h2>
+          <p class="sub">Reintegros, vales a favor y cambios directos</p>
+        </div>
+      </header>
+
+      <div class="panel" id="cambios-nueva">
+        <div class="paso-titulo">1. Venta de origen</div>
+        <div class="campo" style="max-width:220px">
+          <label for="cambioVentaNumero">N° de venta</label>
+          <input type="number" id="cambioVentaNumero" class="num" placeholder="Si la tenés a mano" autocomplete="off">
+          <p class="pista">Buscá directo: no hace falta apretar nada más.</p>
+        </div>
+
+        <div class="buscador buscador-pos" style="position:relative;max-width:420px;margin-top:10px">
+          <span class="lupa">⌕</span>
+          <input type="text" id="cambioBuscarProducto" autocomplete="off"
+                 placeholder="O buscá por el producto que trae, sin el número">
+          <div class="sugerencias" id="cambioSugerenciasProducto" hidden></div>
+        </div>
+
+        <div class="grilla" style="max-width:420px">
+          <div class="campo" style="max-width:220px;margin-top:10px" id="campoMesArticulo">
+            <label for="cambioMesArticulo">Mes (opcional, si son muchas ventas)</label>
+            <input type="month" id="cambioMesArticulo">
+            <p class="pista">Dejalo vacío para ver las últimas 30. Elegí un mes y tocá "Buscar" para ese mes puntual.</p>
+          </div>
+          <div class="campo" style="align-self:end;margin-top:10px">
+            <button class="btn btn-sutil" id="btnBuscarVentaCambio">Buscar</button>
+          </div>
+        </div>
+        <p class="pista" id="cambioMesArticuloAviso" hidden></p>
+
+        <div class="tabla-marco" id="cambioResultadosVentasMarco" hidden style="margin-top:10px">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="num">N°</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Estado</th>
+                <th class="num">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaCambioResultadosVentas"></tbody>
+          </table>
+        </div>
+
+        <p class="pista" id="cambioVentaInfo"></p>
+
+        <!-- Por defecto no se ve nada más que la búsqueda de arriba: todo
+             lo demás (qué querés hacer, cliente, motivo, lo que trae, lo
+             que se lleva, resolución, confirmar) aparece recién cuando
+             elegís una venta encontrada — buscándola por número o por
+             producto, siempre aparece en la lista. Ahí se abre la
+             ventana "Venta #..." y se resuelve todo adentro. Ver
+             actualizarVisibilidadFormularioCambio en app.js. -->
+        <div id="cambioRestoFormulario">
+        <div class="paso-titulo" style="margin-top:28px">2. Qué querés hacer</div>
+        <div class="tipo-cambio" id="tipoCambioSelector">
+          <button class="tipo-cambio-opcion" data-tipo="DEVOLUCION" aria-current="page">
+            <span class="tipo-cambio-titulo">Devolución</span>
+            <span class="tipo-cambio-desc">No se lleva nada ahora</span>
+          </button>
+          <button class="tipo-cambio-opcion" data-tipo="CAMBIO">
+            <span class="tipo-cambio-titulo">Cambio</span>
+            <span class="tipo-cambio-desc">Se lleva otra cosa en el momento</span>
+          </button>
+        </div>
+
+        <div class="cliente-venta" style="max-width:420px;margin-top:20px">
+          <span class="cliente-venta-rotulo">Cliente</span>
+          <div class="cliente-venta-datos">
+            <span class="cliente-venta-nombre" id="cambioClienteNombre">Genérico</span>
+            <span class="cliente-venta-fiscal" id="cambioClienteFiscal" hidden></span>
+          </div>
+          <button class="btn btn-sutil" id="btnCambiarClienteCambio">Cambiar</button>
+        </div>
+
+        <div class="campo" style="max-width:420px;margin-top:16px">
+          <label for="cambioMotivo">Motivo</label>
+          <input type="text" id="cambioMotivo" list="listaMotivos" autocomplete="off"
+                 placeholder="Elegí una opción o escribí el motivo…">
+          <p class="pista" id="cambioMotivoAviso"></p>
+        </div>
+
+        <!-- Compartido entre el motivo de acá abajo y el de la ventana
+             "Venta #...": da opciones, pero se puede escribir cualquier
+             otra cosa igual, es un input de texto normal. -->
+        <datalist id="listaMotivos">
+          <option value="Falla del producto"></option>
+          <option value="Producto vencido"></option>
+          <option value="No le gustó"></option>
+          <option value="Talle o color equivocado"></option>
+          <option value="Se arrepintió de la compra"></option>
+        </datalist>
+
+        <div class="paso-titulo" style="margin-top:28px">3. Lo que trae</div>
+        <div class="buscador buscador-pos" style="position:relative">
+          <span class="lupa">⌕</span>
+          <input type="text" id="cambioBuscarDevuelto" autocomplete="off"
+                 placeholder="Escaneá o buscá el artículo que trae">
+          <div class="sugerencias" id="cambioSugerenciasDevuelto" hidden></div>
+        </div>
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="col-descripcion">Artículo</th>
+                <th class="centro">Cantidad</th>
+                <th class="num">Precio</th>
+                <th class="num">Subtotal</th>
+                <th class="centro">Repone stock</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaCambioDevuelto"></tbody>
+          </table>
+          <div class="vacio" id="vacioCambioDevuelto">
+            <p class="titulo">Nada cargado todavía</p>
+          </div>
+        </div>
+
+        <div id="bloqueCambioNuevo" hidden>
+          <div class="paso-titulo" style="margin-top:28px">4. Lo que se lleva</div>
+          <div class="buscador buscador-pos" style="position:relative">
+            <span class="lupa">⌕</span>
+            <input type="text" id="cambioBuscarNuevo" autocomplete="off"
+                   placeholder="Escaneá o buscá lo que se lleva">
+            <div class="sugerencias" id="cambioSugerenciasNuevo" hidden></div>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="centro">Cantidad</th>
+                  <th class="num">Precio</th>
+                  <th class="num">Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tablaCambioNuevo"></tbody>
+            </table>
+            <div class="vacio" id="vacioCambioNuevo">
+              <p class="titulo">Nada cargado todavía</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="paso-titulo" style="margin-top:28px">Resumen</div>
+        <div class="kpis" id="kpisCambio" hidden>
+          <div class="kpi" id="kpiCambioNuevo" hidden>
+            <p class="kpi-rotulo">Nuevo</p>
+            <p class="kpi-valor" id="cambioMontoNuevo">$ 0</p>
+          </div>
+          <div class="kpi" id="kpiCambioDiferencia" hidden>
+            <p class="kpi-rotulo">Diferencia</p>
+            <p class="kpi-valor" id="cambioDiferencia">$ 0</p>
+          </div>
+        </div>
+
+        <div id="bloqueResolDevolucion" style="margin-top:20px">
+          <p class="ayuda">
+            Repartí el monto devuelto entre reintegro y vale a favor.
+            Entre los dos tienen que sumar el total devuelto.
+          </p>
+          <div class="grilla" style="max-width:640px">
+            <div class="campo">
+              <label for="cambioReintegro">Reintegro al cliente</label>
+              <input type="number" id="cambioReintegro" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cambioMedioReintegro">Medio del reintegro</label>
+              <select id="cambioMedioReintegro">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TARJETA">Tarjeta</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="cambioAVale">A vale</label>
+              <input type="number" id="cambioAVale" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div id="bloqueResolCambio" style="margin-top:20px" hidden>
+          <p class="ayuda" id="cambioResolTexto">—</p>
+          <div class="campo" style="max-width:300px" id="campoMedioCobroDif">
+            <label for="cambioMedioCobroDif">Medio de cobro de la diferencia</label>
+            <select id="cambioMedioCobroDif">
+              <option value="EFECTIVO">Efectivo</option>
+              <option value="TARJETA">Tarjeta</option>
+              <option value="TRANSFERENCIA">Transferencia</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-principal" id="btnConfirmarCambio" style="margin-top:24px">
+          Confirmar
+        </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Vales ---------- -->
+    <section class="vista" id="vista-vales" hidden>
+      <header class="barra">
+        <div>
+          <h2>Vales</h2>
+          <p class="sub">Vales a favor generados por cambios y devoluciones, para usar como medio de pago</p>
+        </div>
+      </header>
+
+      <div class="panel">
+        <div class="seccion-titulo">
+          <h3>Vales activos</h3>
+          <button class="btn btn-sutil" id="btnRefrescarVales">Actualizar</button>
+        </div>
+        <div class="buscador" style="margin-bottom:16px;max-width:420px">
+          <span class="lupa">⌕</span>
+          <input type="text" id="valesActivosBuscar" autocomplete="off" placeholder="Buscar por cliente o número">
+        </div>
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="num">N°</th>
+                <th>Cliente</th>
+                <th class="num">Emitido</th>
+                <th class="num">Saldo</th>
+                <th class="num">Fecha</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaValesActivos"></tbody>
+          </table>
+          <div class="vacio" id="vacioValesActivos" hidden>
+            <p class="titulo">No hay vales activos</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Finanzas ---------- -->
+    <section class="vista" id="vista-finanzas" hidden>
+      <header class="barra">
+        <div>
+          <h2>Finanzas</h2>
+          <p class="sub">La plata del negocio en serio: cuánto entró, cuánto salió y cuánto queda — más allá de cada turno de caja</p>
+        </div>
+        <button class="btn btn-sutil" id="btnRefrescarFinanzas">Actualizar</button>
+      </header>
+
+      <div class="panel">
+        <div class="kpis">
+          <div class="kpi">
+            <p class="kpi-rotulo">Total vendido histórico</p>
+            <p class="kpi-valor" id="finTotalHistorico">—</p>
+            <p class="kpi-nota">Todo lo vendido, de toda la historia (incluye lo pagado con vale)</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Efectivo disponible</p>
+            <p class="kpi-valor" id="finSaldoEfectivo">—</p>
+            <p class="kpi-nota">No incluye saldo en vales pendientes</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Digital disponible</p>
+            <p class="kpi-valor" id="finSaldoDigital">—</p>
+            <p class="kpi-nota">Tarjeta, transferencia, etc. No incluye vales</p>
+          </div>
+        </div>
+
+        <div class="herramientas" style="margin-top:4px;align-items:flex-start">
+          <p class="ayuda" style="margin:0">
+            Los saldos de efectivo y digital arrancan en cero desde que se sumó esta
+            sección: no reconstruyen lo que pasó antes. Si hace falta acomodarlos a la
+            plata real que hay hoy, hacé un ajuste manual.
+          </p>
+          <button class="btn btn-sutil" id="btnAbrirAjusteFinanzas" style="margin-left:auto;flex-shrink:0">
+            Ajuste manual
+          </button>
+        </div>
+
+        <div class="hoja-finanzas" id="finanzas-gasto">
+          <div class="paso-titulo" style="margin-top:32px">
+            <h3>Cargar un gasto</h3>
+          </div>
+          <div class="grilla" style="max-width:680px">
+            <div class="campo ancho">
+              <label for="gConcepto">Concepto</label>
+              <input type="text" id="gConcepto" placeholder="Ej: Alquiler de septiembre" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="gCategoria">Categoría (opcional)</label>
+              <input type="text" id="gCategoria" list="gCategorias" placeholder="Ej: Alquiler" autocomplete="off">
+              <datalist id="gCategorias"></datalist>
+            </div>
+            <div class="campo">
+              <label for="gMonto">Monto</label>
+              <input type="number" id="gMonto" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="gMedio">De dónde sale la plata</label>
+              <select id="gMedio">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="DIGITAL">Digital</option>
+              </select>
+            </div>
+            <div class="campo" id="gOrigenCampo">
+              <label for="gOrigen">Con qué billetes se pagó</label>
+              <select id="gOrigen">
+                <option value="FUERA">De la caja fuerte (no toca el cajón)</option>
+                <option value="CAJON">Del cajón del turno (baja el efectivo esperado)</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="gResponsable">Quién carga este gasto</label>
+              <select id="gResponsable">
+                <option value="">Elegí quién...</option>
+              </select>
+            </div>
+            <div class="campo ancho">
+              <label for="gObs">Observaciones (opcional)</label>
+              <input type="text" id="gObs" autocomplete="off">
+            </div>
+            <div class="campo ancho">
+              <button class="btn btn-principal" id="btnGuardarGasto" style="justify-self:start">Guardar gasto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hoja-finanzas" id="finanzas-historial" hidden>
+          <div class="seccion-titulo" style="margin-top:28px">
+            <h3>Historial de gastos</h3>
+            <span class="conteo" id="gTotalMes"></span>
+          </div>
+          <div class="campo" style="max-width:220px;margin-bottom:14px">
+            <label for="gFiltroMes">Mes (vacío = todo el historial)</label>
+            <input type="month" id="gFiltroMes">
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Concepto</th>
+                  <th>Categoría</th>
+                  <th>Medio</th>
+                  <th>Registrado por</th>
+                  <th class="num">Monto</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tablaGastos"></tbody>
+            </table>
+            <div class="vacio" id="vacioGastos" hidden>
+              <p class="titulo">No hay gastos cargados</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hoja-finanzas" id="finanzas-movimientos" hidden>
+          <div class="seccion-titulo" style="margin-top:36px">
+            <h3>Movimientos</h3>
+            <span class="conteo" id="finConteoMovs"></span>
+          </div>
+          <div class="campo" style="max-width:220px;margin-bottom:14px">
+            <label for="finFiltroMedio">Medio</label>
+            <select id="finFiltroMedio">
+              <option value="">Todos</option>
+              <option value="EFECTIVO">Efectivo</option>
+              <option value="DIGITAL">Digital</option>
+            </select>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">Fecha</th>
+                  <th>Tipo</th>
+                  <th>Medio</th>
+                  <th>Concepto</th>
+                  <th>Quién</th>
+                  <th class="num">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovsFinancieros"></tbody>
+            </table>
+            <div class="vacio" id="vacioMovsFinancieros" hidden>
+              <p class="titulo">Todavía no hay movimientos</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Stock ---------- -->
+    <section class="vista" id="vista-stock" hidden>
+      <header class="barra">
+        <div>
+          <h2>Stock</h2>
+          <p class="sub">Compras, ajustes, salidas y el historial del inventario</p>
+        </div>
+      </header>
+
+      <div class="panel">
+        <nav class="pestanas" aria-label="Operación de stock" hidden>
+          <button class="pestana" data-stock="ingreso" aria-current="page">Compras</button>
+          <button class="pestana" data-stock="ajuste">Ajuste</button>
+          <button class="pestana" data-stock="recuento">Recuento</button>
+          <button class="pestana" data-stock="salida">Salida</button>
+          <button class="pestana" data-stock="movimientos">Movimientos</button>
+        </nav>
+
+        <!-- ===== Ingreso ===== -->
+        <div class="hoja-stock" id="stock-ingreso">
+          <div class="paso-titulo" style="justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="paso-num">1</span>
+              <h3>De dónde viene la compra</h3>
+            </div>
+            <button class="btn btn-sutil" id="btnBorradoresCompra">
+              Borradores<span id="conteoBorradoresCompra"></span>
+            </button>
+          </div>
+
+          <div class="grilla" style="max-width:900px;margin-bottom:22px">
+            <div class="campo">
+              <label for="ingProveedorSel">Proveedor</label>
+              <div class="campo-con-boton">
+                <select id="ingProveedorSel"></select>
+                <button type="button" class="btn-agregar" id="btnNuevoProveedor"
+                        title="Crear un proveedor nuevo" aria-label="Crear proveedor">+</button>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="ingRemito">Remito o factura</label>
+              <input type="text" id="ingRemito" class="num" placeholder="0001-00012345" autocomplete="off">
+            </div>
+            <div class="campo ancho">
+              <label for="ingObs">Observaciones</label>
+              <input type="text" id="ingObs" placeholder="Opcional" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="paso-carga">
+            <div class="paso-titulo">
+              <span class="paso-num">2</span>
+              <h3>Cargá lo que llegó</h3>
+            </div>
+
+            <div class="carga-fila">
+              <div class="buscador buscador-pos" style="flex:1;min-width:0">
+                <span class="lupa">⌕</span>
+                <input type="text" id="ingBuscar" autocomplete="off"
+                       placeholder="Escaneá el código o escribí el nombre del producto">
+                <div class="sugerencias" id="ingSugerencias" hidden></div>
+              </div>
+              <button class="btn btn-sutil" id="btnProductoNuevo">+ Producto nuevo</button>
+            </div>
+
+            <p class="ayuda" style="margin:8px 0 14px">
+              Si el producto ya está en el catálogo, se agrega solo. Si es nuevo,
+              se abre una ficha para cargarlo sin salir de acá.
+            </p>
+          </div>
+
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="centro">Cantidad</th>
+                  <th class="num">Costo factura</th>
+                  <th class="num">+ Flete</th>
+                  <th class="num">Costo real</th>
+                  <th class="centro">Margen %</th>
+                  <th class="num">Precio venta</th>
+                  <th class="num">Subtotal</th>
+                  <th class="num"></th>
+                </tr>
+              </thead>
+              <tbody id="tablaIngreso"></tbody>
+            </table>
+            <div class="vacio" id="vacioIngreso">
+              <p class="titulo">Ningún artículo cargado</p>
+              <p>Escaneá o buscá lo que llegó del proveedor.</p>
+            </div>
+          </div>
+
+          <div class="paso-titulo" style="margin-top:24px">
+            <span class="paso-num">3</span>
+            <h3>Gastos de la compra</h3>
+          </div>
+
+          <div class="gastos-compra">
+            <div class="campo">
+              <label for="ingEnvio">Costo del envío</label>
+              <input type="number" id="ingEnvio" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="ingOtros">Otros gastos</label>
+              <input type="number" id="ingOtros" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+          </div>
+
+          <label class="fila-check" style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer">
+            <input type="checkbox" id="ingRepartir">
+            Repartir estos gastos entre los productos (recalcula el costo de cada uno)
+          </label>
+
+          <div class="campo" id="campoProrrateo" style="max-width:280px;margin-top:10px" hidden>
+            <label for="ingProrrateo">Cómo repartir</label>
+            <select id="ingProrrateo">
+              <option value="POR_UNIDADES">Por cantidad de unidades</option>
+              <option value="POR_VALOR">Según el valor de cada producto</option>
+            </select>
+          </div>
+
+          <p class="ayuda" id="avisoProrrateo" style="margin-top:10px"></p>
+
+          <div class="campo" id="campoRedondeo" style="max-width:280px;margin-top:14px">
+            <label for="ingRedondeo">Redondear el precio de venta calculado</label>
+            <select id="ingRedondeo">
+              <option value="SIN_REDONDEO">Sin redondeo</option>
+              <option value="A_50" selected>Al múltiplo de 50 más cercano</option>
+              <option value="A_100">Al múltiplo de 100 más cercano</option>
+            </select>
+          </div>
+
+          <div class="pie-operacion">
+            <div class="pie-total">
+              <span class="kpi-rotulo">Mercadería</span>
+              <span class="num" id="ingSubtotal">$ 0</span>
+            </div>
+            <div class="pie-total">
+              <span class="kpi-rotulo">Total de la compra</span>
+              <span class="num" id="ingTotal">$ 0</span>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-sutil" id="btnGuardarBorradorCompra">Guardar borrador</button>
+              <button class="btn btn-sutil" id="btnVaciarIngreso">Vaciar</button>
+              <button class="btn btn-principal" id="btnConfirmarIngreso">Confirmar compra</button>
+            </div>
+          </div>
+
+          <p class="ayuda" style="margin-top:14px">
+            La compra suma stock y deja como costo de cada artículo el
+            <strong>costo real</strong>, con el flete repartido. No toca la caja del
+            turno: lo que se le va pagando al proveedor se registra acá abajo y
+            descuenta el saldo de Finanzas.
+          </p>
+
+          <div class="seccion-titulo" style="margin-top:36px">
+            <h3>Últimas compras</h3>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">N°</th>
+                  <th class="num">Fecha</th>
+                  <th>Proveedor</th>
+                  <th>Remito</th>
+                  <th class="num">Artículos</th>
+                  <th class="num">Total</th>
+                  <th class="num">Pagado</th>
+                  <th class="num">Saldo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tablaIngresos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== Ajuste ===== -->
+        <div class="hoja-stock" id="stock-ajuste" hidden>
+          <p class="ayuda" style="margin-bottom:18px;max-width:640px">
+            Cargá acá lo que realmente contaste en el estante. El sistema calcula
+            la diferencia contra lo que tenía registrado y la deja asentada en el
+            historial con el motivo que indiques. Es para corregir un número que
+            está mal — el stock puede subir o bajar, no implica ninguna pérdida.
+            Si en cambio algo se rompió, venció, o se sabe que se perdió, usá
+            <strong>Salida</strong> en vez de esto — ahí queda registrado como
+            pérdida real, con su costo.
+          </p>
+
+          <div class="campo" style="max-width:520px;margin-bottom:18px">
+            <label for="ajMotivo">Motivo del ajuste</label>
+            <input type="text" id="ajMotivo" placeholder="Recuento mensual, corrección de carga, etc." autocomplete="off">
+          </div>
+
+          <div class="buscador buscador-pos">
+            <span class="lupa">⌕</span>
+            <input type="text" id="ajBuscar" autocomplete="off"
+                   placeholder="Escaneá o buscá el artículo que contaste">
+            <div class="sugerencias" id="ajSugerencias" hidden></div>
+          </div>
+
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="num">Según el sistema</th>
+                  <th class="centro">Contado</th>
+                  <th class="num">Diferencia</th>
+                  <th class="num">Valorizada</th>
+                  <th class="num"></th>
+                </tr>
+              </thead>
+              <tbody id="tablaAjuste"></tbody>
+            </table>
+            <div class="vacio" id="vacioAjuste">
+              <p class="titulo">Ningún artículo cargado</p>
+              <p>Buscá lo que contaste y anotá cuánto había de verdad.</p>
+            </div>
+          </div>
+
+          <div class="pie-operacion">
+            <div class="pie-total">
+              <span class="kpi-rotulo">Diferencia valorizada</span>
+              <span class="num" id="ajTotal">$ 0</span>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-sutil" id="btnVaciarAjuste">Vaciar</button>
+              <button class="btn btn-principal" id="btnConfirmarAjuste">Confirmar ajuste</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Recuento ===== -->
+        <div class="hoja-stock" id="stock-recuento" hidden>
+          <p class="ayuda" style="margin-bottom:18px;max-width:640px">
+            Pensada para contar todo el local: lista los artículos activos para que
+            vayas anotando lo que contaste al lado de cada uno. Los que dejes en
+            blanco no se tocan. Al aplicar, se ajustan de una sola vez todos los
+            que tengan una diferencia, con el mismo motivo.
+          </p>
+
+          <div class="grilla" style="max-width:820px;margin-bottom:14px">
+            <div class="campo">
+              <label for="recBuscar">Buscar</label>
+              <input type="text" id="recBuscar" placeholder="Descripción, marca o código" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="recRubro">Rubro</label>
+              <select id="recRubro"><option value="">Todos</option></select>
+            </div>
+            <div class="campo">
+              <label for="recMotivo">Motivo</label>
+              <input type="text" id="recMotivo" placeholder="Recuento de stock" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th>Rubro / Marca</th>
+                  <th class="num">Según el sistema</th>
+                  <th class="centro">Contado</th>
+                  <th class="num">Diferencia</th>
+                </tr>
+              </thead>
+              <tbody id="tablaRecuento"></tbody>
+            </table>
+            <div class="vacio" id="vacioRecuento">
+              <p class="titulo">Cargando artículos...</p>
+            </div>
+          </div>
+
+          <div class="pie-operacion">
+            <div class="pie-total">
+              <span class="kpi-rotulo">Artículos con diferencia</span>
+              <span class="num" id="recCantidad">0</span>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-sutil" id="btnRefrescarRecuento">Volver a cargar</button>
+              <button class="btn btn-principal" id="btnAplicarRecuento">Aplicar recuento</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Salida ===== -->
+        <div class="hoja-stock" id="stock-salida" hidden>
+          <p class="ayuda" style="margin-bottom:18px;max-width:640px">
+            Para cuando algo sale del stock por una pérdida real — se rompió,
+            venció, se usó de tester o se regaló. El costo de lo que sale queda
+            registrado como pérdida. Si en cambio contaste y el número no
+            coincidía con lo que decía el sistema (sin que se haya perdido
+            nada), usá <strong>Ajuste manual</strong> en vez de esto.
+          </p>
+
+          <div class="grilla" style="max-width:760px;margin-bottom:20px">
+            <div class="campo">
+              <label for="salMotivo">Motivo</label>
+              <select id="salMotivo">
+                <option value="ROTURA">Rotura</option>
+                <option value="VENCIMIENTO">Vencimiento</option>
+                <option value="TESTER">Tester abierto</option>
+                <option value="USO_INTERNO">Uso interno</option>
+                <option value="REGALO">Regalo</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="salDetalle">Detalle</label>
+              <input type="text" id="salDetalle" placeholder="Opcional, salvo en Otro" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="buscador buscador-pos">
+            <span class="lupa">⌕</span>
+            <input type="text" id="salBuscar" autocomplete="off"
+                   placeholder="Escaneá o buscá el artículo que sale">
+            <div class="sugerencias" id="salSugerencias" hidden></div>
+          </div>
+
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="num">Stock</th>
+                  <th class="centro">Cantidad</th>
+                  <th class="num">Costo perdido</th>
+                  <th class="num"></th>
+                </tr>
+              </thead>
+              <tbody id="tablaSalida"></tbody>
+            </table>
+            <div class="vacio" id="vacioSalida">
+              <p class="titulo">Ningún artículo cargado</p>
+              <p>Buscá lo que se rompió, venció o se abrió como tester.</p>
+            </div>
+          </div>
+
+          <div class="pie-operacion">
+            <div class="pie-total">
+              <span class="kpi-rotulo">Se pierde</span>
+              <span class="num" id="salTotal">$ 0</span>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-sutil" id="btnVaciarSalida">Vaciar</button>
+              <button class="btn btn-principal" id="btnConfirmarSalida">Registrar salida</button>
+            </div>
+          </div>
+
+          <div class="seccion-titulo" style="margin-top:36px">
+            <h3>Pérdidas del período</h3>
+            <div class="rango">
+              <input type="date" id="perDesde" class="num">
+              <input type="date" id="perHasta" class="num">
+              <button class="btn btn-sutil" id="btnVerPerdidas">Ver</button>
+            </div>
+          </div>
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi-rotulo">Costo perdido</p>
+              <p class="kpi-valor" id="perTotal">—</p>
+              <p class="kpi-nota">Mercadería que no se vendió</p>
+            </div>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Motivo</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Costo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPerdidas"></tbody>
+            </table>
+            <div class="vacio" id="vacioPerdidas" hidden>
+              <p class="titulo">No se perdió nada en este período</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Movimientos ===== -->
+        <div class="hoja-stock" id="stock-movimientos" hidden>
+          <div class="herramientas">
+            <div class="buscador" style="flex:1 1 260px">
+              <span class="lupa">⌕</span>
+              <input type="text" id="movBuscarArt" autocomplete="off"
+                     placeholder="Filtrar por artículo (código o nombre)">
+              <div class="sugerencias" id="movSugerenciasArt" hidden></div>
+            </div>
+            <select id="movTipo" style="padding:9px 10px;border:1px solid var(--linea);border-radius:2px;background:transparent">
+              <option value="TODOS">Todos los tipos</option>
+              <option value="VENTA">Ventas</option>
+              <option value="ANULACION">Anulaciones</option>
+              <option value="INGRESO">Ingresos</option>
+              <option value="AJUSTE">Ajustes</option>
+              <option value="CORRECCION">Correcciones de compra</option>
+              <option value="SALIDA">Salidas</option>
+            </select>
+            <div class="rango">
+              <input type="date" id="movDesde" class="num">
+              <input type="date" id="movHasta" class="num">
+            </div>
+            <button class="btn btn-sutil" id="btnFiltrarMov">Filtrar</button>
+            <button class="btn btn-sutil" id="btnLimpiarMov">Limpiar</button>
+          </div>
+
+          <p class="pista" id="movFiltroActivo" style="margin-bottom:12px"></p>
+
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">Fecha</th>
+                  <th class="col-descripcion">Artículo</th>
+                  <th>Tipo</th>
+                  <th class="num">Cantidad</th>
+                  <th class="num">Antes</th>
+                  <th class="num">Después</th>
+                  <th>Motivo</th>
+                  <th>Quién</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovStock"></tbody>
+            </table>
+            <div class="vacio" id="vacioMovStock" hidden>
+              <p class="titulo">No hay movimientos con esos filtros</p>
+              <p>Probá ampliando el rango de fechas.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------- Reportes ---------- -->
+    <section class="vista" id="vista-reportes" hidden>
+      <header class="barra">
+        <div>
+          <h2>Reportes</h2>
+          <p class="sub">Qué se vende, cuánto hay y qué falta</p>
+        </div>
+        <div class="acciones" id="filtroFechaReportes">
+          <div class="rango">
+            <label for="repDesde">Desde</label>
+            <input type="date" id="repDesde" class="num">
+            <label for="repHasta">Hasta</label>
+            <input type="date" id="repHasta" class="num">
+          </div>
+          <button class="btn btn-sutil" id="btnAplicarRango">Aplicar</button>
+        </div>
+      </header>
+
+      <div class="panel">
+
+        <div class="atajos-fecha" id="atajosFechaReportes">
+          <button class="btn btn-sutil" data-rango="hoy">Hoy</button>
+          <button class="btn btn-sutil" data-rango="semana">Últimos 7 días</button>
+          <button class="btn btn-sutil" data-rango="mes">Este mes</button>
+          <button class="btn btn-sutil" data-rango="mes-pasado">Mes pasado</button>
+          <button class="btn btn-sutil" data-rango="anio">Este año</button>
+        </div>
+
+        <p class="ayuda" id="avisoSinFecha" hidden style="margin:-4px 0 16px">
+          Este reporte muestra una foto del stock en este momento: no depende de un rango de fechas.
+        </p>
+
+        <nav class="pestanas" aria-label="Tipo de reporte" hidden>
+          <button class="pestana" data-reporte="ventas" aria-current="page">Ventas</button>
+          <button class="pestana" data-reporte="ranking">Ranking</button>
+          <button class="pestana" data-reporte="valorizado">Valorizado</button>
+          <button class="pestana" data-reporte="reposicion">Reposición</button>
+          <button class="pestana" data-reporte="operativo">Vendedores y horarios</button>
+          <button class="pestana solo-arca" data-reporte="libro-iva">Libro IVA</button>
+        </nav>
+
+        <!-- ===== Ventas por período ===== -->
+        <div class="reporte" id="reporte-ventas">
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi-rotulo">Facturado</p>
+              <p class="kpi-valor" id="repTotal">—</p>
+              <p class="kpi-nota" id="repCantVentas">—</p>
+              <p class="kpi-nota" id="repNeto"></p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Ticket promedio</p>
+              <p class="kpi-valor" id="repTicket">—</p>
+              <p class="kpi-nota">Por venta cobrada</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Efectivo</p>
+              <p class="kpi-valor" id="repEfectivo">—</p>
+              <p class="kpi-nota" id="repEfectivoPct">—</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Tarjeta y transferencia</p>
+              <p class="kpi-valor" id="repElectronico">—</p>
+              <p class="kpi-nota" id="repElectronicoDet">—</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Vale</p>
+              <p class="kpi-valor" id="repVale">—</p>
+              <p class="kpi-nota">Cobrado con vales a favor</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Día por día</h3>
+            <button class="btn btn-sutil" id="btnCsvVentas">Exportar a Excel</button>
+          </div>
+          <p class="ayuda" style="margin:-4px 0 12px">
+            La última columna muestra qué parte del total facturado en el
+            período cae en cada día. Con un solo día siempre da 100%.
+          </p>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Facturado</th>
+                  <th class="num">% del período</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPorDia"></tbody>
+            </table>
+            <div class="vacio" id="vacioPorDia" hidden>
+              <p class="titulo">No hubo ventas en este período</p>
+              <p>Probá con otro rango de fechas.</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo" style="margin-top:32px">
+            <h3>Todas las ventas</h3>
+            <span class="conteo" id="conteoVentasPeriodo"></span>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">N°</th>
+                  <th class="num">Fecha</th>
+                  <th>Responsable</th>
+                  <th>Cliente</th>
+                  <th>Artículos</th>
+                  <th>Pago</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="tablaVentasPeriodo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== Ranking ===== -->
+        <div class="reporte" id="reporte-ranking" hidden>
+          <div class="seccion-titulo">
+            <h3 id="rankingTitulo">Los que más se vendieron</h3>
+            <span class="conteo" id="conteoRanking"></span>
+            <button class="btn btn-sutil" id="btnCsvRanking">Exportar a Excel</button>
+          </div>
+          <div class="campo" style="max-width:240px;margin-bottom:14px">
+            <label for="rankingOrden">Ordenar por</label>
+            <select id="rankingOrden">
+              <option value="UNIDADES">Unidades vendidas</option>
+              <option value="FACTURADO">Facturado</option>
+              <option value="GANANCIA">Ganancia</option>
+            </select>
+            <p class="pista">La ganancia usa el costo que tenía cada artículo el día de la venta. Las ventas anteriores a la versión 5.12.2 no guardaron ese costo: sus artículos figuran como "No disponible".</p>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Facturado</th>
+                  <th class="num">Ganancia</th>
+                  <th class="num">% del período</th>
+                </tr>
+              </thead>
+              <tbody id="tablaRanking"></tbody>
+            </table>
+            <div class="vacio" id="vacioRanking" hidden>
+              <p class="titulo">Sin ventas en este período</p>
+              <p>No hay nada que rankear todavía.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Valorizado ===== -->
+        <div class="reporte" id="reporte-valorizado" hidden>
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi-rotulo">Invertido en mercadería</p>
+              <p class="kpi-valor" id="valCosto">—</p>
+              <p class="kpi-nota">A precio de costo</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Si se vende todo</p>
+              <p class="kpi-valor" id="valVenta">—</p>
+              <p class="kpi-nota">A precio de venta</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Ganancia potencial</p>
+              <p class="kpi-valor" id="valMargen">—</p>
+              <p class="kpi-nota" id="valMargenPct">—</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Por rubro</h3>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Rubro</th>
+                  <th class="num">Artículos</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Costo</th>
+                  <th class="num">Venta</th>
+                  <th class="num">Margen</th>
+                </tr>
+              </thead>
+              <tbody id="tablaValorizado"></tbody>
+            </table>
+          </div>
+          <p class="ayuda" style="margin-top:12px">
+            Solo cuenta artículos activos que controlan stock. Los servicios
+            quedan afuera porque no tienen inventario.
+          </p>
+        </div>
+
+        <!-- ===== Reposición ===== -->
+        <div class="reporte" id="reporte-reposicion" hidden>
+          <div class="kpis">
+            <div class="kpi" id="repoCajaCantidad">
+              <p class="kpi-rotulo">Hay que reponer</p>
+              <p class="kpi-valor" id="repoCantidad">—</p>
+              <p class="kpi-nota">Artículos en o bajo el mínimo</p>
+            </div>
+            <div class="kpi" id="repoCajaNegativo">
+              <p class="kpi-rotulo">Stock en negativo</p>
+              <p class="kpi-valor" id="repoNegativo">—</p>
+              <p class="kpi-nota">Faltó cargar una compra</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Cuesta reponer</p>
+              <p class="kpi-valor" id="repoCosto">—</p>
+              <p class="kpi-nota">Para volver al mínimo</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Lista de compras</h3>
+            <button class="btn btn-sutil" id="btnCsvReposicion">Exportar a Excel</button>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th>Rubro</th>
+                  <th class="num">Stock</th>
+                  <th class="num">Mínimo</th>
+                  <th class="num">A reponer</th>
+                  <th class="num">Costo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaReposicion"></tbody>
+            </table>
+            <div class="vacio" id="vacioReposicion" hidden>
+              <p class="titulo">No falta nada</p>
+              <p>Todos los artículos están por encima del mínimo.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Vendedores y horarios ===== -->
+        <div class="reporte" id="reporte-operativo" hidden>
+          <p class="ayuda" style="margin-bottom:16px;max-width:680px">
+            Usa el mismo rango de fechas de arriba. Si además querés acotarlo
+            por horario (por ejemplo, "el sábado de 18 a 22hs"), agregalo acá.
+          </p>
+
+          <div class="grilla" style="max-width:420px;margin-bottom:20px">
+            <div class="campo">
+              <label for="opDesdeHora">Desde qué hora</label>
+              <input type="time" id="opDesdeHora" class="num" value="00:00">
+            </div>
+            <div class="campo">
+              <label for="opHastaHora">Hasta qué hora</label>
+              <input type="time" id="opHastaHora" class="num" value="23:59">
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Más vendidos</h3>
+          </div>
+          <div class="tabla-marco" style="margin-bottom:28px">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Facturado</th>
+                  <th class="num">Ventas</th>
+                </tr>
+              </thead>
+              <tbody id="tablaOpRanking"></tbody>
+            </table>
+            <div class="vacio" id="vacioOpRanking" hidden>
+              <p class="titulo">No hay ventas en ese rango</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Por vendedor</h3>
+          </div>
+          <div class="tabla-marco" style="margin-bottom:28px">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Total vendido</th>
+                </tr>
+              </thead>
+              <tbody id="tablaOpVendedor"></tbody>
+            </table>
+            <div class="vacio" id="vacioOpVendedor" hidden>
+              <p class="titulo">No hay ventas en ese rango</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Por turno</h3>
+          </div>
+          <div class="tabla-marco" style="margin-bottom:28px">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">Caja</th>
+                  <th>Quién atendió</th>
+                  <th class="num">Apertura</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Total vendido</th>
+                </tr>
+              </thead>
+              <tbody id="tablaOpTurno"></tbody>
+            </table>
+            <div class="vacio" id="vacioOpTurno" hidden>
+              <p class="titulo">No hay ventas en ese rango</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Por horario</h3>
+          </div>
+          <p class="ayuda" style="margin:-4px 0 12px">
+            En qué franjas del día se vende más o menos, sumando todo el rango elegido.
+          </p>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th>Horario</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Total vendido</th>
+                  <th class="num">Participación</th>
+                </tr>
+              </thead>
+              <tbody id="tablaOpHora"></tbody>
+            </table>
+            <div class="vacio" id="vacioOpHora" hidden>
+              <p class="titulo">No hay ventas en ese rango</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Libro IVA ventas (interno) ===== -->
+        <div class="reporte solo-arca" id="reporte-libro-iva" hidden>
+          <p class="ayuda" style="margin-bottom:16px;max-width:680px">
+            Solo las ventas a las que se les eligió Factura A o B al cobrar.
+            Vista previa interna para saber cuánto IVA hay que declarar:
+            todavía no reemplaza al Libro IVA Digital oficial de ARCA, que
+            se arma solo a partir de las facturas que de verdad tengan CAE.
+          </p>
+
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi-rotulo">Neto</p>
+              <p class="kpi-valor" id="libroIvaNeto">—</p>
+              <p class="kpi-nota">Sin el IVA</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">IVA</p>
+              <p class="kpi-valor" id="libroIvaIva">—</p>
+              <p class="kpi-nota">Lo que habría que declarar</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-rotulo">Total</p>
+              <p class="kpi-valor" id="libroIvaTotal">—</p>
+              <p class="kpi-nota" id="libroIvaCant">—</p>
+            </div>
+          </div>
+
+          <div class="seccion-titulo">
+            <h3>Detalle</h3>
+            <button class="btn btn-sutil" id="btnCsvLibroIva">Exportar a Excel</button>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="num">N°</th>
+                  <th>Fecha</th>
+                  <th>Comprobante</th>
+                  <th>Cliente</th>
+                  <th>CUIT</th>
+                  <th class="num">Neto</th>
+                  <th class="num">IVA</th>
+                  <th class="num">Total</th>
+                  <th>CAE</th>
+                </tr>
+              </thead>
+              <tbody id="tablaLibroIva"></tbody>
+            </table>
+            <div class="vacio" id="vacioLibroIva" hidden>
+              <p class="titulo">No hubo ventas con factura en ese rango</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------- Ajustes ---------- -->
+    <section class="vista" id="vista-ajustes" hidden>
+      <header class="barra">
+        <div>
+          <h2>Ajustes</h2>
+          <p class="sub">Datos del comercio, apariencia y copias de seguridad</p>
+        </div>
+      </header>
+
+      <div class="panel hoja-ajustes" id="ajustes-datos">
+        <div class="grilla" style="max-width:620px">
+          <div class="campo ancho">
+            <label for="cfgNombre">Nombre del comercio</label>
+            <input type="text" id="cfgNombre" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="cfgCuit">CUIT</label>
+            <input type="text" id="cfgCuit" placeholder="30-00000000-0" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="cfgCondicionIva">Condición frente al IVA</label>
+            <select id="cfgCondicionIva">
+              <option value="">Sin especificar</option>
+              <option value="RESPONSABLE_INSCRIPTO">Responsable Inscripto</option>
+              <option value="MONOTRIBUTO">Monotributo</option>
+              <option value="EXENTO">Exento</option>
+              <option value="CONSUMIDOR_FINAL">Consumidor Final</option>
+            </select>
+            <p class="ayuda solo-arca">Se usa para facturar con ARCA: Responsable Inscripto emite Factura A o B; Monotributo, Factura C.</p>
+          </div>
+          <div class="campo solo-arca">
+            <label for="cfgPuntoVenta">Punto de venta (ARCA)</label>
+            <input type="number" id="cfgPuntoVenta" min="1" max="9999" step="1" placeholder="Opcional" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="cfgTelefono">Teléfono</label>
+            <input type="text" id="cfgTelefono" autocomplete="off">
+          </div>
+          <div class="campo ancho">
+            <label for="cfgDireccion">Dirección</label>
+            <input type="text" id="cfgDireccion" autocomplete="off">
+          </div>
+          <div class="campo ancho">
+            <label>Logo del comercio</label>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <img id="cfgLogoPrevia" alt="Logo actual" hidden
+                   style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid var(--linea);background:var(--card)">
+              <label class="btn btn-sutil" for="cfgLogoInput" style="cursor:pointer">Subir imagen</label>
+              <input type="file" id="cfgLogoInput" accept="image/*" hidden>
+              <button class="btn btn-sutil" id="btnQuitarLogo" hidden>Sacar logo</button>
+            </div>
+            <p class="pista">Se muestra arriba en el menú, en vez del nombre en texto. Cualquier
+              imagen sirve: se recorta y achica sola.</p>
+          </div>
+          <div class="campo ancho">
+            <label>Imagen de fondo de la pantalla de entrada</label>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <img id="cfgFondoLoginPrevia" alt="Fondo actual" hidden
+                   style="width:120px;height:68px;border-radius:var(--radio);object-fit:cover;border:1px solid var(--linea);background:var(--card)">
+              <label class="btn btn-sutil" for="cfgFondoLoginInput" style="cursor:pointer">Subir imagen</label>
+              <input type="file" id="cfgFondoLoginInput" accept="image/*" hidden>
+              <button class="btn btn-sutil" id="btnQuitarFondoLogin" hidden>Sacar imagen</button>
+            </div>
+            <p class="pista">Se ve detrás del cuadro de "Iniciar sesión". Conviene una foto o un
+              diseño horizontal; se achica y comprime sola para que cargue rápido.</p>
+          </div>
+          <div class="campo ancho">
+            <label>Imagen de fondo del sistema (parte interna)</label>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <img id="cfgFondoSistemaPrevia" alt="Fondo actual del sistema" hidden
+                   style="width:120px;height:68px;border-radius:var(--radio);object-fit:cover;border:1px solid var(--linea);background:var(--card)">
+              <label class="btn btn-sutil" for="cfgFondoSistemaInput" style="cursor:pointer">Subir imagen</label>
+              <input type="file" id="cfgFondoSistemaInput" accept="image/*" hidden>
+              <button class="btn btn-sutil" id="btnQuitarFondoSistema" hidden>Sacar imagen</button>
+            </div>
+            <p class="pista">Se ve en el espacio que rodea a las tarjetas, sin tapar ni molestar
+              lo que hay adentro de ellas (las tarjetas siguen con su fondo liso). Se suaviza
+              sola para que no distraiga. Conviene una imagen tranquila, sin mucho detalle.</p>
+          </div>
+          <div class="campo ancho">
+            <button class="btn btn-principal" id="btnGuardarConfig"
+                    style="justify-self:start">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Usuarios ===== -->
+      <div class="panel hoja-ajustes" id="ajustes-usuarios" hidden>
+        <div class="seccion-titulo">
+          <h3>Usuarios</h3>
+        </div>
+        <p class="ayuda" style="margin-bottom:16px">
+          Cada persona que abre caja o vende tiene que tener su propio usuario
+          (usuario + clave). Así cada turno y cada venta quedan atribuidos a quien
+          realmente los hizo.
+        </p>
+        <button class="btn btn-principal" id="btnAbrirUsuarios">Gestionar usuarios</button>
+      </div>
+
+      <!-- ===== Apariencia ===== -->
+      <div class="panel hoja-ajustes" id="ajustes-apariencia" hidden>
+        <div class="seccion-titulo">
+          <h3>Apariencia</h3>
+        </div>
+
+        <p class="ayuda" style="margin-bottom:16px">
+          Elegí un tema listo o armá el tuyo. Los cambios se ven al instante;
+          se guardan cuando tocás "Guardar apariencia".
+        </p>
+
+        <div class="temas-galeria" id="temasGaleria">
+          <button class="tema-opcion" data-tema-preset="claro">
+            <span class="tema-muestra tema-muestra-claro"></span>
+            Claro
+          </button>
+          <button class="tema-opcion" data-tema-preset="oscuro">
+            <span class="tema-muestra tema-muestra-oscuro"></span>
+            Oscuro
+          </button>
+          <button class="tema-opcion" data-tema-preset="crema">
+            <span class="tema-muestra tema-muestra-crema"></span>
+            Crema
+          </button>
+          <button class="tema-opcion" data-tema-preset="noche">
+            <span class="tema-muestra tema-muestra-noche"></span>
+            Noche azul
+          </button>
+          <button class="tema-opcion" data-tema-preset="personalizado">
+            <span class="tema-muestra tema-muestra-perso"></span>
+            A mi gusto
+          </button>
+        </div>
+
+        <div id="coloresPersonalizados" hidden style="margin-top:20px">
+          <div class="grilla" style="max-width:640px">
+            <div class="campo">
+              <label for="cfgColor">Color de acento</label>
+              <div class="color-fila">
+                <input type="color" id="cfgColor">
+                <input type="text" id="cfgColorHex" class="num" placeholder="#C9184A" autocomplete="off">
+              </div>
+            </div>
+            <div class="campo">
+              <label for="cfgFondo">Fondo general</label>
+              <div class="color-fila">
+                <input type="color" id="cfgFondo">
+                <input type="text" id="cfgFondoHex" class="num" placeholder="#FFFFFF" autocomplete="off">
+              </div>
+            </div>
+            <div class="campo">
+              <label for="cfgTarjeta">Fondo de las tarjetas</label>
+              <div class="color-fila">
+                <input type="color" id="cfgTarjeta">
+                <input type="text" id="cfgTarjetaHex" class="num" placeholder="#FAFAFA" autocomplete="off">
+              </div>
+            </div>
+            <div class="campo">
+              <label for="cfgTexto">Color del texto</label>
+              <div class="color-fila">
+                <input type="color" id="cfgTexto">
+                <input type="text" id="cfgTextoHex" class="num" placeholder="#0A0A0A" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <p class="ayuda" style="margin-top:8px">
+            Consejo: si el fondo es oscuro, poné el texto claro (y al revés),
+            para que se lea bien.
+          </p>
+        </div>
+
+        <div style="margin-top:20px">
+          <button class="btn btn-principal" id="btnGuardarApariencia"
+                  style="justify-self:start">Guardar apariencia</button>
+        </div>
+      </div>
+
+      <!-- ===== Facturación electrónica (ARCA) ===== -->
+      <div class="panel hoja-ajustes solo-arca" id="ajustes-arca" hidden>
+        <div class="seccion-titulo">
+          <h3>Facturación electrónica (ARCA)</h3>
+          <button class="btn btn-principal" id="btnProbarArca">Probar conexión</button>
+        </div>
+
+        <p class="ayuda" style="max-width:660px;margin-bottom:20px">
+          Para facturar, ARCA tiene que darle al comercio un certificado digital. Acá se pide y se
+          carga, en dos pasos. <b>Probar conexión</b> solo consulta:
+          no emite ninguna factura ni deja nada registrado en ARCA.
+        </p>
+
+        <div class="kpis">
+          <div class="kpi">
+            <p class="kpi-rotulo">Ambiente</p>
+            <p class="kpi-valor" id="arcaAmbienteKpi">—</p>
+            <p class="kpi-nota" id="arcaAmbienteNota">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Certificado</p>
+            <p class="kpi-valor" id="arcaCertKpi">—</p>
+            <p class="kpi-nota" id="arcaCertNota">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">CUIT / punto de venta</p>
+            <p class="kpi-valor" id="arcaCuitKpi">—</p>
+            <p class="kpi-nota" id="arcaCuitNota">—</p>
+          </div>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:28px">
+          <h3>Paso 1 · Pedir el certificado</h3>
+        </div>
+        <div class="grilla" style="max-width:660px">
+          <p class="ayuda">
+            El sistema genera la clave privada y el pedido de certificado en esta computadora.
+            La clave no sale de acá; a ARCA solo se le da el pedido, que no es secreto.
+            No hace falta instalar nada.
+          </p>
+          <div class="campo">
+            <label for="arcaPedidoCuit">CUIT del comercio</label>
+            <input type="text" id="arcaPedidoCuit" inputmode="numeric" autocomplete="off" placeholder="20123456786">
+          </div>
+          <div class="campo">
+            <label for="arcaPedidoNombre">Nombre del comercio</label>
+            <input type="text" id="arcaPedidoNombre" autocomplete="off" placeholder="Mi Comercio">
+          </div>
+          <div class="campo ancho">
+            <button class="btn btn-principal" id="btnGenerarPedidoArca" style="justify-self:start">
+              Generar pedido de certificado
+            </button>
+          </div>
+          <div class="campo ancho" id="arcaPedidoCaja" hidden>
+            <label for="arcaPedidoCsr">Pedido de certificado (CSR)</label>
+            <textarea id="arcaPedidoCsr" rows="6" class="mono" spellcheck="false" readonly></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button class="btn" id="btnCopiarCsrArca">Copiar</button>
+              <button class="btn" id="btnDescargarCsrArca">Descargar archivo</button>
+            </div>
+            <ol class="ayuda" style="margin:14px 0 0 18px;padding:0;line-height:1.55">
+              <li>Entrá a ARCA con la clave fiscal del comercio. Para <b>pruebas</b> el servicio se llama
+                <i>WSASS</i> (autogestión de certificados de homologación); para <b>facturas reales</b>,
+                <i>Administración de Certificados Digitales</i>. (ARCA cambia los nombres de vez en cuando.)</li>
+              <li>Creá un certificado nuevo, ponele de nombre (alias) el que quieras, por ejemplo el del comercio, y pegá el texto del pedido.</li>
+              <li>ARCA te devuelve el certificado: copialo y seguí con el paso 2.</li>
+              <li>En <i>Administrador de Relaciones de Clave Fiscal</i>, asociá ese certificado al servicio
+                <i>Facturación Electrónica (wsfe)</i>. Sin esto ARCA rechaza las facturas.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:32px">
+          <h3>Paso 2 · Cargar el certificado</h3>
+        </div>
+        <div class="grilla" style="max-width:660px;margin-top:8px">
+          <div class="campo ancho">
+            <label for="arcaAmbiente">Ambiente</label>
+            <select id="arcaAmbiente">
+              <option value="HOMOLOGACION">Homologación (pruebas)</option>
+              <option value="PRODUCCION" disabled>Producción (facturas reales) — bloqueado, se habilita en el paso 3</option>
+            </select>
+          </div>
+          <div class="campo ancho">
+            <label for="arcaCertificado">Certificado</label>
+            <textarea id="arcaCertificado" rows="5" class="mono" spellcheck="false"
+                      placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+          </div>
+          <details class="campo ancho">
+            <summary style="cursor:pointer">Ya tengo mi propia clave privada (avanzado)</summary>
+            <div class="campo ancho" style="margin-top:8px">
+              <label for="arcaClave">Clave privada</label>
+              <textarea id="arcaClave" rows="5" class="mono" spellcheck="false" autocomplete="off"
+                        placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
+              <p class="pista" id="arcaClavePista">La clave nunca se vuelve a mostrar una vez guardada.</p>
+            </div>
+          </details>
+          <div class="campo ancho">
+            <button class="btn btn-principal" id="btnGuardarArca" style="justify-self:start">Guardar</button>
+          </div>
+          <p class="ayuda">
+            La clave privada es el secreto que permite facturar a nombre del comercio. Se guarda
+            cifrada con la clave maestra del sistema, así que quien se lleve la base de datos o una
+            copia de seguridad no se lleva la clave. Igual, cuidala como a la clave del banco: no la
+            compartas ni la mandes por mail.
+          </p>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:32px">
+          <h3>Paso 3 · Facturas reales (Producción)</h3>
+        </div>
+        <div class="grilla" style="max-width:660px;margin-top:8px" id="arcaProduccionCaja">
+          <div class="campo ancho" id="arcaProdBloqueada">
+            <p class="ayuda">
+              Mientras esto esté bloqueado, todo lo que se factura es de <b>prueba</b> y no tiene
+              validez fiscal. Se habilita una sola vez, cuando el comercio ya hizo sus pruebas y tiene
+              su <b>certificado de producción</b> (se pide igual que el de pruebas, pero en el servicio
+              de producción de ARCA).
+            </p>
+            <ul id="arcaProdFaltan" class="ayuda" style="margin:10px 0 0 18px;padding:0;line-height:1.6"></ul>
+            <div id="arcaProdConfirmar" hidden style="margin-top:14px">
+              <label for="arcaProdCuit" style="display:block;margin-bottom:6px">
+                Para confirmar, escribí el CUIT del comercio
+              </label>
+              <input type="text" id="arcaProdCuit" inputmode="numeric" autocomplete="off" placeholder="20123456786"
+                     style="max-width:260px">
+              <div style="margin-top:12px">
+                <button class="btn btn-principal" id="btnHabilitarProduccion">Habilitar facturas reales</button>
+              </div>
+              <p class="pista">Después de habilitar, elegí "Producción" en el paso 2, pegá el certificado
+                de producción y guardá. Podés volver a pruebas cuando quieras.</p>
+            </div>
+          </div>
+          <div class="campo ancho" id="arcaProdHabilitada" hidden>
+            <p class="ayuda" style="color:var(--alerta)">
+              <b>Producción está habilitada.</b> Si el ambiente (paso 2) es Producción, cada factura que se
+              emite es real y solo se corrige con una nota de crédito.
+            </p>
+            <button class="btn" id="btnDeshabilitarProduccion" style="justify-self:start">
+              Volver a pruebas
+            </button>
+          </div>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:32px">
+          <h3>Resultado de la prueba</h3>
+        </div>
+        <p class="pista" id="arcaPruebaVacia">Todavía no hiciste ninguna prueba en esta sesión.</p>
+        <p id="arcaPruebaResumen" style="font-weight:600;max-width:660px" hidden></p>
+        <div id="arcaPruebaPasos" style="max-width:660px"></div>
+      </div>
+
+      <!-- v5.13.0: licencia de la instalacion (solo en la compu del comercio, no en la nube) -->
+      <div class="panel hoja-ajustes solo-licencia" id="ajustes-licencia" hidden>
+        <div class="seccion-titulo">
+          <h3>Licencia</h3>
+        </div>
+        <p class="ayuda" id="licMensaje" style="max-width:660px;font-weight:600"></p>
+        <dl id="licDatos" class="lic-datos" hidden></dl>
+
+        <div class="seccion-titulo" style="margin-top:28px">
+          <h3>Código de esta compu</h3>
+        </div>
+        <p class="ayuda" style="max-width:660px">
+          Para hacer la licencia (o una nueva, si cambiás de computadora o se renueva el abono),
+          mandale este código a LYNXA Sistemas.
+        </p>
+        <div class="lic-codigo-fila">
+          <span class="lic-codigo" id="licCodigo"></span>
+          <button class="btn" id="btnCopiarCodigoLic">Copiar</button>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:28px">
+          <h3>Cargar una licencia</h3>
+        </div>
+        <div class="grilla" style="max-width:660px">
+          <div class="campo ancho">
+            <label for="licTexto">Licencia (el texto que te mandó LYNXA Sistemas, completo)</label>
+            <textarea id="licTexto" rows="5" class="mono" spellcheck="false" autocomplete="off"
+                      placeholder="LYNXA1...."></textarea>
+          </div>
+          <div class="campo ancho">
+            <button class="btn btn-principal" id="btnActivarLicencia" style="justify-self:start">Activar licencia</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel hoja-ajustes" id="ajustes-backups" hidden>
+        <div class="seccion-titulo">
+          <h3>Copias de seguridad</h3>
+          <button class="btn btn-principal" id="btnCopiarAhora">Hacer una copia ahora</button>
+        </div>
+
+        <p class="ayuda" style="max-width:660px;margin-bottom:20px">
+          Toda la información del comercio vive en un solo archivo. Si se pierde,
+          no queda nada: ni las ventas, ni los turnos, ni el historial de stock.
+          Estas copias existen para que eso no dependa de que alguien se acuerde.
+        </p>
+
+        <div class="kpis">
+          <div class="kpi" id="bkCajaUltima">
+            <p class="kpi-rotulo">Última copia</p>
+            <p class="kpi-valor" id="bkUltima">—</p>
+            <p class="kpi-nota" id="bkUltimaNota">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Copias guardadas</p>
+            <p class="kpi-valor" id="bkCantidad">—</p>
+            <p class="kpi-nota" id="bkEspacio">—</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-rotulo">Copia fuera de la máquina</p>
+            <p class="kpi-valor" id="bkExterna">—</p>
+            <p class="kpi-nota" id="bkExternaNota">—</p>
+          </div>
+        </div>
+
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi" id="bkCajaNube">
+            <p class="kpi-rotulo">Almacenamiento externo (nube)</p>
+            <p class="kpi-valor" id="bkNube">—</p>
+            <p class="kpi-nota" id="bkNubeNota">—</p>
+          </div>
+        </div>
+
+        <div class="grilla" style="max-width:660px;margin-top:24px">
+          <div class="campo ancho">
+            <label class="fila-check">
+              <input type="checkbox" id="bkAutomatico" class="celda-check">
+              <span>Hacer copias automáticas (cada 2 horas, al cerrar un turno y al apagar el sistema)</span>
+            </label>
+          </div>
+
+          <div class="campo">
+            <label for="bkMaximo">Últimas copias a conservar</label>
+            <input type="number" id="bkMaximo" class="num" min="1" max="365" value="30" autocomplete="off">
+          </div>
+
+          <div class="campo ancho">
+            <label for="bkCarpeta">Carpeta externa (opcional)</label>
+            <input type="text" id="bkCarpeta"
+                   placeholder="D:\Backups o C:\Users\usuario\OneDrive\Backups" autocomplete="off">
+          </div>
+
+          <p class="ayuda">
+            Las copias locales te salvan de un borrado accidental o de que la base
+            se corrompa. No te salvan de que se rompa el disco, porque están en la
+            misma máquina. Poné acá un pendrive, un segundo disco o una carpeta de
+            OneDrive para que una copia salga de la computadora.
+          </p>
+          <p class="ayuda">
+            Qué se conserva: las últimas copias que indiques arriba (con una copia cada
+            2 horas, unos dos días y medio), más la última copia de cada día durante 30
+            días y la última de cada semana durante unos 3 meses. El resto se borra solo.
+            Las copias que descargues a mano no se tocan.
+          </p>
+
+          <div class="campo ancho">
+            <button class="btn btn-principal" id="btnGuardarBackup"
+                    style="justify-self:start">Guardar preferencias</button>
+          </div>
+        </div>
+
+        <div class="grilla" style="max-width:660px;margin-top:24px">
+          <div class="campo ancho">
+            <label for="bkImportar">Importar una copia desde esta computadora</label>
+            <input type="file" id="bkImportar" accept=".zip,.enc">
+          </div>
+          <p class="ayuda">
+            Sirve para recuperar el sistema si se perdió el servidor: bajá la copia
+            del almacenamiento externo, importala acá y después apretá "Restaurar"
+            en la lista. La copia se revisa antes de aceptarla.
+          </p>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:32px">
+          <h3>Copias disponibles</h3>
+          <span class="conteo" id="bkConteo"></span>
+        </div>
+        <div class="tabla-marco">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th>Archivo</th>
+                <th class="num">Fecha</th>
+                <th class="num">Tamaño</th>
+                <th class="num">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBackups"></tbody>
+          </table>
+          <div class="vacio" id="vacioBackups" hidden>
+            <p class="titulo">Todavía no hay ninguna copia</p>
+            <p>Hacé una ahora mismo con el botón de arriba.</p>
+          </div>
+        </div>
+
+        <p class="pista" id="bkCarpetaLocal" style="margin-top:14px"></p>
+
+        <div class="bloqueo" style="margin-top:24px;max-width:660px">
+          <p class="titulo">Cómo restaurar una copia</p>
+          <p style="margin-bottom:0">
+            1. Cerrá el sistema por completo.<br>
+            2. Abrí el .zip de la copia que quieras restaurar.<br>
+            3. Copiá el archivo <span class="mono">gestion.mv.db</span> que está adentro
+               a la carpeta <span class="mono">datos</span>, reemplazando el que estaba.<br>
+            4. Volvé a abrir el sistema.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ Modal de artículo ============ -->
+<div class="velo" id="velo" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal-cabecera">
+      <h3 id="modalTitulo">Nuevo artículo</h3>
+      <button class="btn-icono" id="btnCerrarModal" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-cuerpo">
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="fDescripcion">Descripción</label>
+          <input type="text" id="fDescripcion" maxlength="200"
+                 placeholder="Esmalte Revlon Colorstay rojo carmín" autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label for="fCodigo">Código de barras</label>
+          <input type="text" id="fCodigo" class="num" autocomplete="off"
+                 placeholder="Escaneá o dejá vacío">
+        </div>
+        <div class="campo">
+          <label for="fUnidad">Unidad de medida</label>
+          <select id="fUnidad">
+            <option value="UNIDAD">Unidad</option>
+            <option value="KG">Kilogramo</option>
+            <option value="LITRO">Litro</option>
+            <option value="ML">Mililitro</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="fRubro">Rubro</label>
+          <div class="campo-con-boton">
+            <select id="fRubro"></select>
+            <button type="button" class="btn-agregar" id="btnNuevoRubro"
+                    title="Crear un rubro nuevo" aria-label="Crear un rubro nuevo">+</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="fMarca">Marca</label>
+          <div class="campo-con-boton">
+            <select id="fMarca"></select>
+            <button type="button" class="btn-agregar" id="btnNuevaMarca"
+                    title="Crear una marca nueva" aria-label="Crear una marca nueva">+</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="fCosto">Precio de costo</label>
+          <input type="number" id="fCosto" step="0.01" min="0" value="0" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="fVenta">Precio de venta</label>
+          <input type="number" id="fVenta" step="0.01" min="0" value="0" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="fAlicuotaIva">Alícuota de IVA</label>
+          <input type="number" id="fAlicuotaIva" step="0.1" min="0" max="27" list="listaAlicuotasIva" placeholder="Usa la del rubro, o 21%" autocomplete="off">
+          <datalist id="listaAlicuotasIva">
+            <option value="0"></option><option value="2.5"></option><option value="5"></option>
+            <option value="10.5"></option><option value="21"></option><option value="27"></option>
+          </datalist>
+          <p class="ayuda">Solo las de ARCA: 0, 2,5, 5, 10,5, 21 o 27. No afecta el precio de venta.</p>
+        </div>
+
+        <div class="campo">
+          <label for="fPromoCantidad">Promo: desde cuántas unidades</label>
+          <input type="number" id="fPromoCantidad" step="1" min="2" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="fPromoPrecio">Promo: precio por unidad</label>
+          <input type="number" id="fPromoPrecio" step="0.01" min="0" placeholder="Opcional" autocomplete="off">
+        </div>
+
+        <div class="campo-check">
+          <input type="checkbox" id="fPromo2x1">
+          <label for="fPromo2x1">
+            Promoción 2x1 (excluyente con la de arriba)
+          </label>
+        </div>
+
+        <div class="campo-check">
+          <input type="checkbox" id="fControlaStock" checked>
+          <label for="fControlaStock">
+            Controla stock — desmarcalo si es un servicio
+          </label>
+        </div>
+
+        <p class="ayuda" id="avisoStockExistente" style="grid-column:1 / -1">
+          El stock no se carga ni se edita desde esta ficha: entra siempre
+          por <strong>Stock → Ingreso de mercadería</strong> (Compras), que
+          reparte el flete y calcula el costo real. Para corregir un conteo
+          mal hecho, usá <strong>Stock → Ajuste manual</strong>; si algo se
+          rompió o venció, usá <strong>Stock → Salida</strong>.
+        </p>
+        <div class="campo" id="cajaStockMinimo">
+          <label for="fStockMinimo">Stock mínimo</label>
+          <input type="number" id="fStockMinimo" step="0.001" min="0" value="0" autocomplete="off">
+        </div>
+
+        <p class="ayuda">
+          Las variantes de un mismo producto (color, tamaño) se cargan como
+          artículos separados, cada una con su propio código y su propio stock.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelar">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardar">Guardar artículo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de cobro ============ -->
+<div class="velo" id="veloCobro" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cobroTitulo">
+    <div class="modal-cabecera">
+      <h3 id="cobroTitulo">Cobrar</h3>
+      <button class="btn-icono" id="btnCerrarCobro" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-cuerpo">
+      <div class="cobro-total">
+        <span class="kpi-rotulo">Total a cobrar</span>
+        <span class="num" id="cobroTotal">$ 0</span>
+      </div>
+
+      <div class="campo solo-arca" style="margin-bottom:12px">
+        <label for="cobroComprobante">Comprobante</label>
+        <select id="cobroComprobante">
+          <option value="">Sin factura</option>
+          <option value="FACTURA_A">Factura A (requiere cliente Responsable Inscripto, con CUIT)</option>
+          <option value="FACTURA_B">Factura B</option>
+        </select>
+        <p class="ayuda" id="cobroComprobanteAyuda">
+          Sin factura no se emite comprobante fiscal. Con Factura A o B se
+          arma la vista previa y desde ahí se emite en ARCA ("Facturar con ARCA").
+        </p>
+      </div>
+
+      <div class="atajos-medio">
+        <button class="btn btn-sutil" data-todo="EFECTIVO">Todo en efectivo</button>
+        <button class="btn btn-sutil" data-todo="TARJETA">Todo con tarjeta</button>
+        <button class="btn btn-sutil" data-todo="TRANSFERENCIA">Todo por transferencia</button>
+        <button class="btn btn-sutil" id="btnUsarVale">⌕ Buscar un vale</button>
+      </div>
+
+      <p class="ayuda" style="margin:0 0 12px">
+        Poné lo que la persona entrega en cada medio. Si el efectivo supera
+        lo que falta, la diferencia sale como vuelto.
+      </p>
+
+      <div class="medios">
+        <div class="medio">
+          <label for="pagoEFECTIVO">Efectivo</label>
+          <input type="number" id="pagoEFECTIVO" class="num" min="0" step="0.01" value="0" autocomplete="off">
+        </div>
+        <div class="medio">
+          <label for="pagoTARJETA">Tarjeta</label>
+          <input type="number" id="pagoTARJETA" class="num" min="0" step="0.01" value="0" autocomplete="off">
+        </div>
+        <div class="medio">
+          <label for="pagoTRANSFERENCIA">Transferencia</label>
+          <input type="number" id="pagoTRANSFERENCIA" class="num" min="0" step="0.01" value="0" autocomplete="off">
+        </div>
+        <div class="medio medio-vale" id="filaVale" hidden>
+          <label for="pagoVALE">
+            Vale
+            <span class="pista-chica" id="valeInfoCobro"></span>
+          </label>
+          <div class="vale-pago-control">
+            <input type="number" id="pagoVALE" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            <button class="btn-icono" id="btnBuscarOtroVale" title="Buscar otro vale" aria-label="Buscar otro vale">⌕</button>
+            <button class="btn-icono" id="btnQuitarVale" title="Quitar vale" aria-label="Quitar vale">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cobro-vuelto" id="cobroEfectivo" hidden>
+        <span class="cobro-vuelto-rotulo">Vuelto a dar</span>
+        <span class="num" id="cobroVuelto">$ 0</span>
+      </div>
+
+      <p class="saldo-pago" id="saldoPago"></p>
+    </div>
+
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarCobro">Cancelar</button>
+      <button class="btn btn-principal" id="btnConfirmarCobro">Confirmar venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ v5.14.2: cambiar el precio desde el carrito ============ -->
+<div class="velo" id="veloPrecioCarrito" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true" aria-labelledby="pcTitulo">
+    <div class="modal-cabecera">
+      <h3 id="pcTitulo">Cambiar el precio</h3>
+      <button class="btn-icono" id="btnCerrarPrecioCarrito" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p id="pcArticulo" style="font-weight:600;margin:0 0 4px"></p>
+      <p class="ayuda" id="pcActual" style="margin:0 0 14px"></p>
+      <div class="campo">
+        <label for="pcPrecio">Precio de venta nuevo</label>
+        <input type="number" id="pcPrecio" class="num" min="0" step="0.01" autocomplete="off">
+      </div>
+      <p class="ayuda" style="margin-top:12px">
+        Se guarda en el artículo: vale para esta venta y para las próximas.
+        Es lo mismo que cambiarlo en Artículos.
+      </p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarPrecioCarrito">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarPrecioCarrito">Guardar precio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: vista previa de factura ============ -->
+<div class="velo" id="veloTicket" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ticketTitulo">
+    <div class="modal-cabecera">
+      <h3 id="ticketTitulo">Vista previa</h3>
+      <button class="btn-icono" id="btnCerrarTicket" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div id="ticketImprimible" class="ticket">
+        <div class="ticket-comercio" id="ticketComercio"></div>
+        <p class="ticket-aviso" id="ticketAviso">
+          VISTA PREVIA INTERNA — no es un comprobante fiscal válido todavía
+          (no tiene CAE de ARCA)
+        </p>
+        <p class="ticket-titulo" id="ticketTipo">Factura A</p>
+        <p id="ticketNumeroFiscal" hidden></p>
+        <p id="ticketVentaInfo">Venta #0 · 00/00/0000 00:00</p>
+        <p id="ticketCliente"></p>
+        <table class="ticket-tabla">
+          <thead>
+            <tr><th>Artículo</th><th>Cant.</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody id="ticketDetalle"></tbody>
+        </table>
+        <div class="ticket-totales" id="ticketTotales"></div>
+        <div id="ticketArca" hidden style="margin-top:10px;font-size:0.85em"></div>
+        <div id="ticketQr" hidden style="margin:10px auto 0;width:42mm;max-width:100%;text-align:center"></div>
+        <div class="ticket-marca">
+          <img src="img/lynxa-ticket.png" alt="LYNXA Sistemas">
+          <span>Sistema: LYNXA Sistemas</span>
+          <span id="ticketLicencia" class="ticket-licencia" hidden></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCerrarTicket2">Cerrar</button>
+      <button class="btn btn-sutil" id="btnFacturarArca" hidden>Facturar con ARCA</button>
+      <label class="ticket-al-cobrar" title="Se recuerda en esta computadora">
+        <input type="checkbox" id="ticketAlCobrar" checked>
+        Abrir el ticket al cobrar
+      </label>
+      <label class="ticket-formato" for="ticketFormato">
+        Impresora
+        <select id="ticketFormato" title="Se recuerda en esta computadora">
+          <option value="80">Rollo 80 mm</option>
+          <option value="58">Rollo 58 mm</option>
+          <option value="A4">Hoja A4</option>
+        </select>
+      </label>
+      <button class="btn btn-principal" id="btnImprimirTicket">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: elegir vale ============ -->
+<div class="velo" id="veloBuscarVale" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Elegir vale</h3>
+      <button class="btn-icono" id="btnCerrarBuscarVale" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="buscador" style="margin-bottom:12px">
+        <span class="lupa">⌕</span>
+        <input type="text" id="valeBuscar" autocomplete="off" placeholder="Buscar por cliente o número de vale">
+      </div>
+      <div class="lista-catalogo" id="listaVales" style="max-height:280px;overflow-y:auto"></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarBuscarVale">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de movimiento de caja ============ -->
+<div class="velo" id="veloMovimiento" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="movTitulo">Ingreso de dinero</h3>
+      <button class="btn-icono" id="btnCerrarMov" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="movConcepto">De qué se trata</label>
+          <input type="text" id="movConcepto" placeholder="Pago a proveedor, cambio, etc." autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="movMonto">Monto</label>
+          <input type="number" id="movMonto" class="num" min="0" step="0.01" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="movDestino" id="movDestinoEtiqueta">Adónde va la plata</label>
+          <select id="movDestino">
+            <option value="INTERNO">A la caja fuerte (el negocio sigue teniendo la misma plata)</option>
+            <option value="EXTERNO">Sale del negocio (proveedor, sueldo, etc.)</option>
+          </select>
+          <p class="ayuda" id="movDestinoAyuda" style="margin:6px 0 0"></p>
+        </div>
+        <div class="campo ancho">
+          <label for="movResponsable">Quién lo hace</label>
+          <select id="movResponsable">
+            <option value="">Elegí quién...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarMov">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarMov">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Inicio de sesión ============ -->
+<div class="velo velo-primer-uso" id="veloLogin" hidden>
+  <form class="pu-tarjeta pu-tarjeta-chica" id="formLogin" role="dialog" aria-modal="true" aria-labelledby="loginTitulo" autocomplete="on">
+    <div class="pu-cabecera">
+      <p class="pu-marca"><span class="pu-marca-cuadro"></span><span id="loginComercio">Sistema</span></p>
+      <h3 id="loginTitulo">Iniciar sesión</h3>
+      <p class="pu-sub" id="loginSub">Entrá con tu usuario y tu clave.</p>
+    </div>
+    <div class="pu-cuerpo">
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="loginUsuario">Usuario</label>
+          <input type="text" id="loginUsuario" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="campo ancho">
+          <label for="loginClave">Clave</label>
+          <input type="password" id="loginClave" autocomplete="current-password">
+        </div>
+      </div>
+      <p class="pu-error" id="loginError" hidden></p>
+    </div>
+    <div class="pu-pie">
+      <button type="submit" class="btn btn-principal" id="btnLogin">Entrar</button>
+    </div>
+    <div id="demoAcceso" style="margin:4px 24px 14px;padding:12px 14px;border:1px dashed currentColor;border-radius:10px;font-size:13px;line-height:1.45">
+      <b style="display:block;margin-bottom:4px">Demo con datos de prueba</b>
+      Entrá con un usuario de ejemplo (la clave no importa):
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-principal demo-entrar" data-u="admin">Administradora (Laura)</button>
+        <button type="button" class="btn demo-entrar" data-u="cajero">Cajero (Martín)</button>
+      </div>
+      <button type="button" id="demoReiniciar" style="margin-top:8px;background:none;border:none;padding:0;color:inherit;opacity:.6;font-size:12px;text-decoration:underline;cursor:pointer">Volver a cargar los datos de prueba</button>
+    </div>
+    <p class="firma-login">
+      <img src="img/lynxa.png" alt="" width="30" height="30">
+      <span>Sistema <b>LYNXA</b> Sistemas</span>
+    </p>
+  </form>
+</div>
+
+<!-- ============ Primer uso: el comprador carga sus datos ============ -->
+<div class="velo velo-primer-uso" id="veloPrimerUso" hidden>
+  <div class="pu-tarjeta" role="dialog" aria-modal="true" aria-labelledby="puTitulo">
+    <div class="pu-cabecera">
+      <p class="pu-marca"><span class="pu-marca-cuadro"></span>Sistema</p>
+      <h3 id="puTitulo">Bienvenido · configuremos tu comercio</h3>
+      <p class="pu-sub">Son solo dos pasos y después ya podés empezar a vender.</p>
+      <ol class="pu-pasos" aria-label="Progreso">
+        <li id="puMarca1" class="activo"><span>1</span> Tu comercio</li>
+        <li id="puMarca2"><span>2</span> Tu usuario</li>
+      </ol>
+    </div>
+    <div class="pu-cuerpo">
+      <p class="pista" id="puPaso" hidden>Paso 1 de 2</p>
+
+      <div id="puPaso1">
+        <div class="grilla">
+          <div class="campo ancho" id="puCampoCodigo" hidden>
+            <label for="puCodigo">Código de instalación *</label>
+            <input type="password" id="puCodigo" autocomplete="off" placeholder="El que te dieron al contratar el servicio">
+          </div>
+          <div class="campo ancho">
+            <label for="puNombre">Nombre del comercio *</label>
+            <input type="text" id="puNombre" autocomplete="off" placeholder="Mi Perfumería">
+          </div>
+          <div class="campo">
+            <label for="puCuit">CUIT</label>
+            <input type="text" id="puCuit" inputmode="numeric" autocomplete="off" placeholder="20-12345678-6">
+          </div>
+          <div class="campo">
+            <label for="puCondicion">Condición frente al IVA</label>
+            <select id="puCondicion">
+              <option value="">Sin especificar</option>
+              <option value="RESPONSABLE_INSCRIPTO">Responsable Inscripto</option>
+              <option value="MONOTRIBUTO">Monotributo</option>
+              <option value="EXENTO">Exento</option>
+              <option value="CONSUMIDOR_FINAL">Consumidor Final</option>
+            </select>
+          </div>
+          <div class="campo solo-arca">
+            <label for="puPuntoVenta">Punto de venta (ARCA)</label>
+            <input type="number" id="puPuntoVenta" min="1" max="9999" placeholder="Ej: 1">
+          </div>
+          <div class="campo">
+            <label for="puDireccion">Dirección</label>
+            <input type="text" id="puDireccion" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="puTelefono">Teléfono</label>
+            <input type="text" id="puTelefono" autocomplete="off">
+          </div>
+          <p class="ayuda ancho solo-arca" style="grid-column:1/-1">
+            El CUIT, la condición frente al IVA y el punto de venta se usan para facturar con ARCA.
+            Si todavía no los tenés a mano, dejalos vacíos: los cargás después en Ajustes.
+          </p>
+        </div>
+      </div>
+
+      <div id="puPaso2" hidden>
+        <div class="grilla">
+          <p class="ayuda" style="grid-column:1/-1">
+            Este es el usuario con el que vas a entrar al sistema. Anotá la contraseña en un lugar seguro.
+          </p>
+          <div class="campo">
+            <label for="puUsuario">Usuario *</label>
+            <input type="text" id="puUsuario" autocomplete="off" placeholder="por ejemplo: sol">
+          </div>
+          <div class="campo">
+            <label for="puUsuarioNombre">Tu nombre *</label>
+            <input type="text" id="puUsuarioNombre" autocomplete="off" placeholder="Sol Pérez">
+          </div>
+          <div class="campo">
+            <label for="puClave">Contraseña * (mínimo 8 caracteres)</label>
+            <input type="password" id="puClave" autocomplete="new-password">
+          </div>
+          <div class="campo">
+            <label for="puClave2">Repetí la contraseña *</label>
+            <input type="password" id="puClave2" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+      <p class="pu-error" id="puError" hidden></p>
+    </div>
+    <div class="pu-pie">
+      <button class="btn" id="btnPuAtras" hidden>Atrás</button>
+      <button class="btn btn-principal" id="btnPuSiguiente">Siguiente</button>
+      <button class="btn btn-principal" id="btnPuFinalizar" hidden>Empezar a usar el sistema</button>
+    </div>
+    <p class="firma-login">
+      <img src="img/lynxa.png" alt="" width="30" height="30">
+      <span>Sistema <b>LYNXA</b> Sistemas</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============ Modal de anular venta ============ -->
+<!-- v5.13.0: activar la licencia (antes del primer uso, o cuando el sistema quedo solo para mirar) -->
+<div class="velo velo-licencia" id="veloLicencia" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true" aria-labelledby="veloLicTitulo">
+    <div class="modal-cabecera">
+      <h3 id="veloLicTitulo">Activar mostrador</h3>
+      <button class="btn-icono" id="btnCerrarLicencia" aria-label="Cerrar" hidden>✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="lic-mensaje" id="veloLicMensaje"></p>
+      <ol class="ayuda lic-pasos">
+        <li>Mandale este código a LYNXA Sistemas (por WhatsApp o mail), con el nombre y el CUIT del negocio:</li>
+      </ol>
+      <div class="lic-codigo-fila">
+        <span class="lic-codigo" id="veloLicCodigo"></span>
+        <button class="btn" id="btnCopiarCodigoVelo">Copiar</button>
+      </div>
+      <ol class="ayuda lic-pasos" start="2">
+        <li>Te va a mandar la licencia: un texto que empieza con <b>LYNXA1.</b> Pegalo acá completo y tocá Activar.</li>
+      </ol>
+      <textarea id="veloLicTexto" rows="5" class="mono" spellcheck="false" autocomplete="off"
+                placeholder="LYNXA1...." style="width:100%"></textarea>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnLicSeguir" hidden>Ahora no</button>
+      <button class="btn" id="btnLicSoloMirar" hidden>Entrar solo a mirar</button>
+      <button class="btn btn-principal" id="btnLicActivar">Activar</button>
+    </div>
+  </div>
+</div>
+
+<!-- v5.13.2: confirmacion de que la licencia quedo activada, con el tipo y hasta cuando vale -->
+<div class="velo" id="veloLicOk" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true" aria-labelledby="licOkTitulo">
+    <div class="modal-cuerpo lic-ok">
+      <div class="lic-ok-tilde" aria-hidden="true">✓</div>
+      <h3 id="licOkTitulo">Licencia activada</h3>
+      <p class="lic-ok-negocio" id="licOkNegocio"></p>
+      <p class="lic-ok-detalle" id="licOkDetalle"></p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn btn-principal" id="btnLicOkListo">Listo</button>
+    </div>
+  </div>
+</div>
+
+<div class="velo" id="veloAnular" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Anular venta</h3>
+      <button class="btn-icono" id="btnCerrarAnular" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:14px">
+        Se devuelve el stock y, si se cobró en efectivo, se descuenta de la caja.
+      </p>
+      <p class="aviso-arca" id="anulAvisoArca" hidden style="margin-bottom:14px;padding:10px 12px;border:1px solid #b45309;background:#fffbeb;color:#78350f;border-radius:6px;font-size:0.9em"></p>
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="anulMotivo">Por qué se anula</label>
+          <input type="text" id="anulMotivo" placeholder="Motivo de la anulación" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="anulResponsable">Quién anula</label>
+          <select id="anulResponsable">
+            <option value="">Elegí quién...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarAnular">Cancelar</button>
+      <button class="btn btn-principal" id="btnConfirmarAnular">Anular venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de cierre de turno ============ -->
+<div class="velo" id="veloCierre" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Cerrar el turno</h3>
+      <button class="btn-icono" id="btnCerrarCierre" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:16px">
+        Contá la plata del cajón y escribí cuánto hay. El sistema compara con
+        lo que calculó y guarda la diferencia.
+      </p>
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="cierreContado">Cuánto hay en el cajón</label>
+          <input type="number" id="cierreContado" class="num" min="0" step="0.01" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="cierreObs">Observaciones</label>
+          <input type="text" id="cierreObs" placeholder="Opcional" autocomplete="off">
+        </div>
+      </div>
+      <div class="comparacion">
+        <div><span class="kpi-rotulo">Esperado</span><span class="num" id="cierreEsperado">$ 0</span></div>
+        <div><span class="kpi-rotulo">Diferencia</span><span class="num" id="cierreDiferencia">$ 0</span></div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarCierre">Cancelar</button>
+      <button class="btn btn-principal" id="btnConfirmarCierre">Cerrar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de detalle de turno ============ -->
+<div class="velo" id="veloTurno" hidden>
+  <div class="modal modal-ancho" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="turnoDetTitulo">Turno</h3>
+      <button class="btn-icono" id="btnCerrarTurnoDet" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="sub" id="turnoDetSub" style="margin:0 0 18px"></p>
+
+      <div class="kpis">
+        <div class="kpi">
+          <p class="kpi-rotulo">Vendido</p>
+          <p class="kpi-valor" id="turnoDetVendido">—</p>
+          <p class="kpi-nota" id="turnoDetVentas">—</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-rotulo">Efectivo</p>
+          <p class="kpi-valor" id="turnoDetEfectivo">—</p>
+          <p class="kpi-nota">Entró al cajón</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi-rotulo">Diferencia del arqueo</p>
+          <p class="kpi-valor" id="turnoDetDif">—</p>
+          <p class="kpi-nota" id="turnoDetDifNota">—</p>
+        </div>
+      </div>
+
+      <div class="seccion-titulo" style="margin-top:24px">
+        <h3>Movimientos</h3>
+      </div>
+      <div class="tabla-marco">
+        <table class="tarjetas">
+          <thead>
+            <tr>
+              <th class="num">Hora</th>
+              <th>Concepto</th>
+              <th class="num">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="turnoDetMovimientos"></tbody>
+        </table>
+      </div>
+
+      <div class="seccion-titulo" style="margin-top:24px">
+        <h3>Ventas</h3>
+      </div>
+      <div class="tabla-marco">
+        <table class="tarjetas">
+          <thead>
+            <tr>
+              <th class="num">N°</th>
+              <th class="num">Hora</th>
+              <th>Artículos</th>
+              <th>Pago</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody id="turnoDetVentasTabla"></tbody>
+        </table>
+        <div class="vacio" id="turnoDetVacio" hidden>
+          <p class="titulo">Este turno no registró ventas</p>
+        </div>
+      </div>
+
+      <p class="ayuda" id="turnoDetObs" style="margin-top:16px"></p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCerrarTurnoDet2">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de actualización masiva de precios ============ -->
+<div class="velo" id="veloPrecios" hidden>
+  <div class="modal modal-ancho" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Actualizar precios</h3>
+      <button class="btn-icono" id="btnCerrarPrecios" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-cuerpo">
+      <div class="grilla">
+        <div class="campo">
+          <label for="pmRubro">Rubro</label>
+          <select id="pmRubro">
+            <option value="">Cualquiera</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="pmMarca">Marca</label>
+          <select id="pmMarca">
+            <option value="">Cualquiera</option>
+          </select>
+        </div>
+        <p class="ayuda" style="margin:-4px 0 0">
+          Dejá "Cualquiera" en los dos para tocar todo el catálogo, o elegí
+          uno o los dos para acotar (por ejemplo, Rubro "Cuidado capilar" +
+          Marca "L'Oréal" actualiza solo esa combinación).
+        </p>
+
+        <div class="campo">
+          <label for="pmPorcentaje">Porcentaje</label>
+          <input type="number" id="pmPorcentaje" class="num" step="0.1" value="10" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="pmAplicarA">Aplicar a</label>
+          <select id="pmAplicarA">
+            <option value="VENTA">Precio de venta</option>
+            <option value="COSTO">Precio de costo</option>
+            <option value="AMBOS">Ambos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="pmRedondeo">Redondeo</label>
+          <select id="pmRedondeo">
+            <option value="SIN_REDONDEO">Sin redondear</option>
+            <option value="A_50">A los $50</option>
+            <option value="A_100">A los $100</option>
+          </select>
+        </div>
+
+        <p class="ayuda">
+          El porcentaje puede ser negativo para bajar precios. Nada se guarda
+          hasta que veas la lista y confirmes.
+        </p>
+
+        <div class="campo ancho">
+          <button class="btn" id="btnPrevisualizar" style="justify-self:start">
+            Ver qué va a pasar
+          </button>
+        </div>
+      </div>
+
+      <div id="pmResultado" hidden>
+        <div class="seccion-titulo" style="margin-top:24px">
+          <h3>Previsualización</h3>
+          <span class="conteo" id="pmResumen"></span>
+        </div>
+        <div class="tabla-marco" style="max-height:340px;overflow-y:auto">
+          <table class="tarjetas">
+            <thead>
+              <tr>
+                <th class="col-descripcion">Artículo</th>
+                <th class="num">Costo actual</th>
+                <th class="num">Costo nuevo</th>
+                <th class="num">Venta actual</th>
+                <th class="num">Venta nueva</th>
+              </tr>
+            </thead>
+            <tbody id="pmTabla"></tbody>
+          </table>
+        </div>
+        <p class="ayuda" style="margin-top:12px" id="pmAdvertencia"></p>
+      </div>
+    </div>
+
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarPrecios">Cancelar</button>
+      <button class="btn btn-principal" id="btnAplicarPrecios" disabled>Aplicar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de historial de un artículo ============ -->
+<div class="velo" id="veloHistorial" hidden>
+  <div class="modal modal-ancho" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="histTitulo">Historial</h3>
+      <button class="btn-icono" id="btnCerrarHist" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="sub" id="histSub" style="margin:0 0 18px"></p>
+      <div class="tabla-marco">
+        <table class="tarjetas">
+          <thead>
+            <tr>
+              <th class="num">Fecha</th>
+              <th>Tipo</th>
+              <th class="num">Cantidad</th>
+              <th class="num">Antes</th>
+              <th class="num">Después</th>
+              <th>Motivo</th>
+              <th>Quién</th>
+            </tr>
+          </thead>
+          <tbody id="histTabla"></tbody>
+        </table>
+        <div class="vacio" id="histVacio" hidden>
+          <p class="titulo">Sin movimientos registrados</p>
+          <p>Este artículo todavía no entró ni salió del inventario.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCerrarHist2">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: detalle de una venta (para elegir qué devolver) ============ -->
+<div class="velo" id="veloVentaDetalle" hidden>
+  <div class="modal modal-ancho" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="ventaDetalleTitulo">Venta</h3>
+      <button class="btn-icono" id="btnCerrarVentaDetalle" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="sub" id="ventaDetalleSub" style="margin:0 0 18px"></p>
+      <p class="ayuda" id="ventaDetalleMotivoAnulacion" hidden style="margin:-12px 0 18px"></p>
+
+      <div class="seccion-titulo">
+        <h3>Productos</h3>
+      </div>
+      <div class="tabla-marco">
+        <table class="tarjetas">
+          <thead>
+            <tr>
+              <th class="col-descripcion">Artículo</th>
+              <th class="centro">Cantidad</th>
+              <th class="num">Precio</th>
+              <th class="num">Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tablaVentaDetalleProductos"></tbody>
+        </table>
+      </div>
+
+      <div class="seccion-titulo" style="margin-top:22px">
+        <h3>Cómo se pagó</h3>
+      </div>
+      <div class="tabla-marco">
+        <table class="tarjetas">
+          <thead>
+            <tr>
+              <th>Medio</th>
+              <th class="num">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tablaVentaDetallePagos"></tbody>
+        </table>
+      </div>
+
+      <div id="mvResolucion" hidden>
+        <div class="seccion-titulo" style="margin-top:22px">
+          <h3>Qué querés hacer</h3>
+        </div>
+        <div class="tipo-cambio" id="mvTipoSelector" style="max-width:420px">
+          <button class="tipo-cambio-opcion" data-tipo="DEVOLUCION" aria-current="page">
+            <span class="tipo-cambio-titulo">Devolución</span>
+            <span class="tipo-cambio-desc">No se lleva nada ahora</span>
+          </button>
+          <button class="tipo-cambio-opcion" data-tipo="CAMBIO">
+            <span class="tipo-cambio-titulo">Cambio</span>
+            <span class="tipo-cambio-desc">Se lleva otra cosa en el momento</span>
+          </button>
+        </div>
+
+        <div class="cliente-venta" style="max-width:420px;margin-top:16px">
+          <span class="cliente-venta-rotulo">Cliente</span>
+          <div class="cliente-venta-datos">
+            <span class="cliente-venta-nombre" id="mvClienteNombre">Genérico</span>
+            <span class="cliente-venta-fiscal" id="mvClienteFiscal" hidden></span>
+          </div>
+          <button class="btn btn-sutil" id="btnCambiarClienteModal">Cambiar</button>
+        </div>
+
+        <div class="campo" style="max-width:420px;margin-top:14px">
+          <label for="mvMotivo">Motivo</label>
+          <input type="text" id="mvMotivo" list="listaMotivos" autocomplete="off"
+                 placeholder="Elegí una opción o escribí el motivo…">
+          <p class="pista" id="mvMotivoAviso"></p>
+        </div>
+
+        <div id="mvBloqueNuevo" hidden>
+          <div class="seccion-titulo" style="margin-top:22px">
+            <h3>Lo que se lleva</h3>
+          </div>
+          <div class="buscador buscador-pos" style="position:relative">
+            <span class="lupa">⌕</span>
+            <input type="text" id="mvBuscarNuevo" autocomplete="off"
+                   placeholder="Escaneá o buscá lo que se lleva">
+            <div class="sugerencias" id="mvSugerenciasNuevo" hidden></div>
+          </div>
+          <div class="tabla-marco">
+            <table class="tarjetas">
+              <thead>
+                <tr>
+                  <th class="col-descripcion">Artículo</th>
+                  <th class="centro">Cantidad</th>
+                  <th class="num">Precio</th>
+                  <th class="num">Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="mvTablaNuevo"></tbody>
+            </table>
+            <div class="vacio" id="mvVacioNuevo">
+              <p class="titulo">Nada cargado todavía</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="seccion-titulo" style="margin-top:22px">
+          <h3>Resolución</h3>
+        </div>
+        <div class="kpis" id="mvKpisCambio" hidden>
+          <div class="kpi" id="mvKpiNuevo" hidden>
+            <p class="kpi-rotulo">Nuevo</p>
+            <p class="kpi-valor" id="mvMontoNuevo">$ 0</p>
+          </div>
+          <div class="kpi" id="mvKpiDiferencia" hidden>
+            <p class="kpi-rotulo">Diferencia</p>
+            <p class="kpi-valor" id="mvDiferencia">$ 0</p>
+          </div>
+        </div>
+
+        <div id="mvBloqueResolDevolucion" style="margin-top:14px">
+          <p class="ayuda">
+            Repartí el total devuelto entre reintegro y vale a favor: entre los dos tienen que sumarlo.
+          </p>
+          <div class="grilla" style="max-width:640px">
+            <div class="campo">
+              <label for="mvReintegro">Reintegro al cliente</label>
+              <input type="number" id="mvReintegro" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="mvMedioReintegro">Medio del reintegro</label>
+              <select id="mvMedioReintegro">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TARJETA">Tarjeta</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="mvAVale">A vale</label>
+              <input type="number" id="mvAVale" class="num" min="0" step="0.01" value="0" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div id="mvBloqueResolCambio" style="margin-top:14px" hidden>
+          <p class="ayuda" id="mvResolCambioTexto">—</p>
+          <div class="campo" style="max-width:300px" id="mvCampoMedioCobroDif">
+            <label for="mvMedioCobroDif">Medio de cobro de la diferencia</label>
+            <select id="mvMedioCobroDif">
+              <option value="EFECTIVO">Efectivo</option>
+              <option value="TARJETA">Tarjeta</option>
+              <option value="TRANSFERENCIA">Transferencia</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="pista" id="mvAviso" style="color:var(--rojo,#c0392b)"></p>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn btn-sutil" id="btnVerComprobanteDesdeDetalle" hidden>
+        Comprobante / Facturar con ARCA
+      </button>
+      <button class="btn btn-sutil" id="btnVerNotaCreditoDesdeDetalle" hidden>
+        Ver nota de crédito
+      </button>
+      <button class="btn btn-sutil" id="btnIrACambioDesdeDetalle" hidden style="margin-right:auto">
+        Cargar esta venta en Cambios y devoluciones
+      </button>
+      <button class="btn" id="btnCerrarVentaDetalle2">Cancelar</button>
+      <button class="btn btn-principal" id="btnConfirmarDevolucionModal">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal de rubros y marcas ============ -->
+<div class="velo" id="veloCatalogo" hidden>
+  <div class="modal modal-ancho" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Rubros y marcas</h3>
+      <button class="btn-icono" id="btnCerrarCatalogo" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:20px">
+        Tocá el nombre de cualquiera para cambiarlo. Renombrar es seguro
+        aunque esté en uso: los artículos se actualizan solos.
+      </p>
+
+      <div class="columnas-catalogo">
+        <div>
+          <div class="seccion-titulo" style="margin-bottom:12px">
+            <h3>Rubros</h3>
+            <span class="conteo" id="catConteoRubros"></span>
+          </div>
+          <div class="catalogo-alta">
+            <input type="text" id="catNuevoRubro" placeholder="Nombre del rubro nuevo" autocomplete="off">
+            <input type="number" id="catNuevoRubroMargen" class="celda-input chica" step="1"
+                   placeholder="%" title="Ganancia sugerida (opcional)">
+            <input type="number" id="catNuevoRubroAlicuota" class="celda-input chica" step="0.1" min="0" max="27"
+                   list="listaAlicuotasIva" placeholder="IVA %" title="Alícuota de IVA sugerida (opcional): 0, 2,5, 5, 10,5, 21 o 27">
+            <button class="btn btn-sutil" id="btnAgregarRubro">Agregar</button>
+          </div>
+          <p class="ayuda" style="margin:-4px 0 12px">
+            El primer % es la ganancia sugerida para ese rubro (opcional, se
+            usa al cargar compras para calcular solo el precio de venta). El
+            segundo es la alícuota de IVA sugerida (opcional). Los dos se pueden cargar ahora o
+            después.
+          </p>
+          <div class="lista-catalogo" id="listaRubros"></div>
+        </div>
+
+        <div>
+          <div class="seccion-titulo" style="margin-bottom:12px">
+            <h3>Marcas</h3>
+            <span class="conteo" id="catConteoMarcas"></span>
+          </div>
+          <div class="catalogo-alta">
+            <input type="text" id="catNuevaMarca" placeholder="Nombre de la marca nueva" autocomplete="off">
+            <button class="btn btn-sutil" id="btnAgregarMarca">Agregar</button>
+          </div>
+          <div class="lista-catalogo" id="listaMarcas"></div>
+        </div>
+      </div>
+
+      <p class="ayuda" style="margin-top:20px">
+        Solo se pueden borrar los que no usa ningún artículo. Si uno está en
+        uso, el sistema te dice cuántos artículos lo tienen para que los
+        cambies primero.
+      </p>
+    </div>
+
+    <div class="modal-pie">
+      <button class="btn" id="btnCerrarCatalogo2">Listo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: qué caja es esta computadora ============ -->
+<div class="velo" id="veloCaja" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>¿Qué caja es esta computadora?</h3>
+      <button class="btn-icono" id="btnCerrarCaja" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:18px">
+        Cada puesto de cobro tiene su propio cajón de plata, así que abre y
+        cierra su propio turno. Elegí el número que le corresponde a esta
+        computadora: queda guardado y no lo vas a tener que volver a elegir.
+      </p>
+
+      <div class="campo" style="max-width:220px">
+        <label for="selCaja">Número de caja</label>
+        <select id="selCaja">
+          <option value="1">Caja 1</option>
+          <option value="2">Caja 2</option>
+          <option value="3">Caja 3</option>
+          <option value="4">Caja 4</option>
+        </select>
+      </div>
+
+      <div id="cajasAbiertas" class="pista" style="margin-top:16px"></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarCaja">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarCaja">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: artículo nuevo desde la compra ============ -->
+<div class="velo" id="veloArtCompra" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Producto nuevo</h3>
+      <button class="btn-icono" id="btnCerrarArtCompra" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:16px">
+        No está en el catálogo. Cargalo acá y ya queda listo, con su costo
+        y su precio de venta.
+      </p>
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="acDescripcion">Descripción</label>
+          <input type="text" id="acDescripcion" placeholder="Nombre del producto" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="acCodigo">Código de barras</label>
+          <input type="text" id="acCodigo" class="num" placeholder="Escaneá o dejá vacío" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="acUnidad">Unidad</label>
+          <select id="acUnidad">
+            <option value="UNIDAD">Unidad</option>
+            <option value="KG">Kilo</option>
+            <option value="LITRO">Litro</option>
+            <option value="ML">Mililitro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="acRubro">Rubro</label>
+          <div class="campo-con-boton">
+            <select id="acRubro"></select>
+            <button type="button" class="btn-agregar" id="btnRubroDesdeCompra"
+                    title="Crear un rubro nuevo" aria-label="Crear rubro">+</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="acMarca">Marca</label>
+          <div class="campo-con-boton">
+            <select id="acMarca"></select>
+            <button type="button" class="btn-agregar" id="btnMarcaDesdeCompra"
+                    title="Crear una marca nueva" aria-label="Crear marca">+</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="acMinimo">Stock mínimo</label>
+          <input type="number" id="acMinimo" class="num" step="0.001" value="0" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="grilla" style="margin-top:4px">
+        <div class="campo">
+          <label for="acCantidad">Cantidad que ingresa</label>
+          <input type="number" id="acCantidad" class="num" min="0.001" step="0.001" placeholder="¿Cuántas?" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="acCosto">Precio de costo</label>
+          <input type="number" id="acCosto" class="num" min="0" step="0.01" value="0"
+                 placeholder="Lo que te cuesta" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="acMargen">Ganancia %</label>
+          <input type="number" id="acMargen" class="num" min="0" step="1"
+                 placeholder="Del rubro" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="acVenta">Precio de venta</label>
+          <input type="number" id="acVenta" class="num" min="0" step="0.01" value="0"
+                 placeholder="Se calcula solo" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="pista" id="acAvisoMargen" style="margin-top:12px"></p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarArtCompra">Cancelar</button>
+      <button class="btn btn-principal" id="btnAgregarArtCompra">Agregar a la compra</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: proveedores ============ -->
+<!-- ============ Modal: compras en borrador ============ -->
+<div class="velo" id="veloBorradoresCompra" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Compras en borrador</h3>
+      <button class="btn-icono" id="btnCerrarBorradoresCompra" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:14px">
+        Quedan guardadas en esta computadora, no en el servidor: si abrís el sistema desde
+        otra máquina no las vas a ver ahí. Elegir "Continuar" carga todo tal cual estaba.
+      </p>
+      <div class="lista-catalogo" id="listaBorradoresCompra"></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCerrarBorradoresCompra2">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: registrar pago a proveedor ============ -->
+<div class="velo" id="veloPagoCompra" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="pagoCompraTitulo">Registrar pago</h3>
+      <button class="btn-icono" id="btnCerrarPagoCompra" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:14px" id="pagoCompraSaldo"></p>
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="pagoCompraMonto">Monto</label>
+          <input type="number" id="pagoCompraMonto" class="num" min="0" step="0.01" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="pagoCompraMedio">Con qué se paga</label>
+          <select id="pagoCompraMedio">
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="DIGITAL">Digital</option>
+          </select>
+        </div>
+        <div class="campo ancho">
+          <label for="pagoCompraResponsable">Quién registra el pago</label>
+          <select id="pagoCompraResponsable">
+            <option value="">Elegí quién...</option>
+          </select>
+        </div>
+        <div class="campo ancho">
+          <label for="pagoCompraObs">Observaciones (opcional)</label>
+          <input type="text" id="pagoCompraObs" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarPagoCompra">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarPagoCompra">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: corregir una compra ya guardada ============ -->
+<div class="velo" id="veloCorregirIngreso" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="corregirIngTitulo">Corregir compra</h3>
+      <button class="btn-icono" id="btnCerrarCorregirIngreso" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:14px">
+        Cambiá la cantidad o el costo de lo que se cargó mal. El stock se
+        ajusta solo por la diferencia y queda registrado quién corrigió
+        y por qué. El costo y el precio de venta del artículo NO se
+        tocan acá: si esta corrección los afecta, se revisan a mano
+        desde Artículos.
+      </p>
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Artículo</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Costo unit.</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCorregirIngreso"></tbody>
+      </table>
+      <div class="grilla" style="margin-top:16px">
+        <div class="campo ancho">
+          <label for="corregirIngMotivo">Por qué se corrige (obligatorio)</label>
+          <input type="text" id="corregirIngMotivo" autocomplete="off"
+                 placeholder="Ej: se cargó 5 en vez de 8 por error de tipeo">
+        </div>
+        <div class="campo ancho">
+          <label for="corregirIngResponsable">Quién corrige</label>
+          <select id="corregirIngResponsable">
+            <option value="">Elegí quién...</option>
+          </select>
+        </div>
+      </div>
+      <div id="corregirIngHistorial" style="margin-top:16px" hidden></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarCorregirIngreso">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarCorregirIngreso">Guardar corrección</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: ajuste manual de Finanzas ============ -->
+<div class="velo" id="veloAjusteFinanzas" hidden>
+  <div class="modal modal-chico" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Ajuste manual</h3>
+      <button class="btn-icono" id="btnCerrarAjusteFinanzas" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <p class="ayuda" style="margin-bottom:14px">
+        Para acomodar el saldo a la plata real, cuando no coincide con lo que
+        muestra el sistema. Queda asentado como un movimiento más, no se pisa
+        ningún número.
+      </p>
+      <div class="grilla">
+        <div class="campo">
+          <label for="ajusteFinMedio">Medio</label>
+          <select id="ajusteFinMedio">
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="DIGITAL">Digital</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="ajusteFinOperacion">Operación</label>
+          <select id="ajusteFinOperacion">
+            <option value="">Elegí una opción...</option>
+            <option value="SUMAR">Sumar al saldo (agregar plata)</option>
+            <option value="RESTAR">Restar del saldo (quitar plata)</option>
+          </select>
+        </div>
+        <div class="campo ancho">
+          <label for="ajusteFinMonto">Monto</label>
+          <input type="number" id="ajusteFinMonto" class="num" min="0" step="0.01" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="ajusteFinMotivo">Motivo</label>
+          <input type="text" id="ajusteFinMotivo" placeholder="Por qué hace falta este ajuste" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="ajusteFinResponsable">Quién hace el ajuste</label>
+          <select id="ajusteFinResponsable">
+            <option value="">Elegí quién...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarAjusteFinanzas">Cancelar</button>
+      <button class="btn btn-principal" id="btnGuardarAjusteFinanzas">Guardar ajuste</button>
+    </div>
+  </div>
+</div>
+
+<div class="velo" id="veloProveedores" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="provTitulo">Proveedor nuevo</h3>
+      <button class="btn-icono" id="btnCerrarProv" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="pvNombre">Nombre</label>
+          <input type="text" id="pvNombre" placeholder="Nombre o razón social" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="pvCuit">CUIT</label>
+          <input type="text" id="pvCuit" class="num" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="pvTelefono">Teléfono</label>
+          <input type="text" id="pvTelefono" class="num" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="pvContacto">Contacto</label>
+          <input type="text" id="pvContacto" placeholder="Con quién hablás" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="pvEmail">Email</label>
+          <input type="text" id="pvEmail" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="pvObs">Observaciones</label>
+          <input type="text" id="pvObs" placeholder="Días de entrega, condiciones, etc." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="seccion-titulo" style="margin-top:22px">
+        <h3>Proveedores cargados</h3>
+      </div>
+      <div class="lista-catalogo" id="listaProveedores"></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarProv">Cerrar</button>
+      <button class="btn btn-principal" id="btnGuardarProv">Guardar proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: usuarios ============ -->
+<div class="velo" id="veloUsuarios" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3 id="usrTitulo">Usuario nuevo</h3>
+      <button class="btn-icono" id="btnCerrarUsr" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="grilla">
+        <div class="campo">
+          <label for="usrUsuario">Usuario</label>
+          <input type="text" id="usrUsuario" placeholder="sin espacios, ej: maria" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="usrNombre">Nombre</label>
+          <input type="text" id="usrNombre" placeholder="Nombre de la persona" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="usrRol">Tipo de usuario</label>
+          <select id="usrRol">
+            <option value="CAJERO">Cajero: vende, cobra, atiende la caja y maneja la mercadería</option>
+            <option value="ADMIN">Administrador: además maneja usuarios, facturación, copias, finanzas, reportes y gastos</option>
+          </select>
+        </div>
+        <div class="campo ancho">
+          <label for="usrClave">Clave</label>
+          <input type="password" id="usrClave" placeholder="Mínimo 8 caracteres (vacío para no cambiarla)" autocomplete="new-password">
+        </div>
+      </div>
+
+      <div class="seccion-titulo" style="margin-top:22px">
+        <h3>Usuarios cargados</h3>
+        <label class="check-inline">
+          <input type="checkbox" id="usrVerBajas">
+          Mostrar dados de baja
+        </label>
+      </div>
+      <div class="lista-catalogo" id="listaUsuarios"></div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarUsr">Cerrar</button>
+      <button class="btn btn-principal" id="btnGuardarUsr">Guardar usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: clientes (elegir en la venta) ============ -->
+<div class="velo" id="veloClientes" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-cabecera">
+      <h3>Cliente de esta venta</h3>
+      <button class="btn-icono" id="btnCerrarClientes" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <button class="btn btn-sutil ancho" id="btnUsarGenerico" style="margin-bottom:16px">
+        Vender sin cliente (Genérico)
+      </button>
+
+      <div class="buscador" style="margin-bottom:12px">
+        <span class="lupa">⌕</span>
+        <input type="text" id="clBuscar" autocomplete="off" placeholder="Buscar por nombre o teléfono">
+      </div>
+      <div class="lista-catalogo" id="listaClientesVenta" style="max-height:220px;overflow-y:auto"></div>
+
+      <div class="seccion-titulo" style="margin-top:22px">
+        <h3>Cliente nuevo</h3>
+      </div>
+      <div class="grilla">
+        <div class="campo ancho">
+          <label for="clNombre">Nombre</label>
+          <input type="text" id="clNombre" placeholder="Nombre y apellido" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="clTelefono">Teléfono</label>
+          <input type="text" id="clTelefono" class="num" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="clDireccion">Dirección</label>
+          <input type="text" id="clDireccion" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo ancho">
+          <label for="clEmail">Email</label>
+          <input type="text" id="clEmail" placeholder="Opcional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="clCuit">CUIT</label>
+          <input type="text" id="clCuit" placeholder="Opcional, para facturar" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="clCondicionIva">Condición frente al IVA</label>
+          <select id="clCondicionIva">
+            <option value="">Sin especificar</option>
+            <option value="RESPONSABLE_INSCRIPTO">Responsable Inscripto</option>
+            <option value="MONOTRIBUTO">Monotributo</option>
+            <option value="EXENTO">Exento</option>
+            <option value="CONSUMIDOR_FINAL">Consumidor Final</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnCancelarCliente">Cerrar</button>
+      <button class="btn btn-principal" id="btnGuardarCliente">Guardar y elegir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Confirmacion (reemplaza la ventana nativa del navegador) ============ -->
+<div class="velo velo-confirmar" id="veloConfirmar" hidden>
+  <div class="modal modal-chico" role="alertdialog" aria-modal="true" aria-labelledby="confirmarTitulo">
+    <div class="modal-cabecera">
+      <h3 id="confirmarTitulo">Confirmar</h3>
+    </div>
+    <div class="modal-cuerpo">
+      <p id="confirmarTexto" class="confirmar-texto"></p>
+      <input type="text" id="confirmarCampo" class="confirmar-campo" autocomplete="off" maxlength="120" hidden>
+    </div>
+    <div class="modal-pie">
+      <button class="btn" id="btnConfirmarNo">Cancelar</button>
+      <button class="btn btn-principal" id="btnConfirmarSi">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<script src="demo-backend.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
