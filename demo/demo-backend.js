@@ -12,7 +12,7 @@
 
 const GLOBAL = typeof window !== 'undefined' ? window : globalThis;
 const CLAVE = 'mostrador-demo-datos-v1';
-const VERSION_DATOS = 2;
+const VERSION_DATOS = 3;
 
 /* ---------------- Almacenamiento (navegador o memoria, para pruebas en Node) ---------------- */
 const memoria = {};
@@ -160,6 +160,14 @@ function turnoAbiertoObligatorio(caja) {
 const turnosAbiertos = () => D.turnos.filter(t => t.estado === 'ABIERTO').sort((a, b) => a.caja - b.caja);
 const saldoDelTurno = id => sumar(D.movCaja.filter(m => m.turnoId === id), m => m.monto);
 
+// v5.14.4: avisa si sacar efectivo del cajón (devolución, pago de un vale) deja el turno en negativo.
+function verificarCajon(t, monto, confirmado, queEs) {
+  if (confirmado === true || monto == null || signo(monto) <= 0) return;
+  const enCajon = r2(saldoDelTurno(t.id));
+  if (signo(enCajon - monto) < 0)
+    throw err409('[SALDO_NEGATIVO] ' + queEs + ' es de $' + plano2(monto) + ' y en el cajón de esta caja debería haber $'
+      + plano2(enCajon) + '. El efectivo esperado del turno quedaría en negativo.');
+}
 function cajaMovimiento(turno, tipo, concepto, monto, venta, responsable) {
   const m = { id: nuevoId('movCaja'), turnoId: turno.id, fechaHora: ahora(), tipo, concepto, monto: r2(monto),
     ventaId: venta ? venta.id : null, responsable: responsable === undefined ? nombreSesion() : responsable };
@@ -357,6 +365,7 @@ ruta('POST', '/vales/{n}/liquidar', (m, q, b) => {
     if (medio === 'VALE') throw err400('No se puede liquidar un vale con otro vale.');
   }
   const saldo = v.saldo;
+  if (medio === 'EFECTIVO') verificarCajon(turno, saldo, b ? b.confirmarSaldoNegativo : null, 'El pago del vale');
   v.saldo = 0; v.estado = 'USADO';
   if (medio === 'EFECTIVO') cajaMovimiento(turno, 'DEVOLUCION', 'Liquidación de vale #' + numero, -saldo, null);
   finRegistrar('DEVOLUCION', medioFinDe(medio), -saldo, 'Liquidación de vale #' + numero, nombreSesion());
@@ -491,9 +500,11 @@ function cobrar(req) {
   if (descuento > subtotal) throw err400('El descuento no puede ser mayor que el subtotal.');
   const total = r2(subtotal - descuento);
   Object.assign(venta, { subtotal, descuento, total });
-  if (!req.pagos || !req.pagos.length) throw err400('Falta indicar como se paga la venta.');
+  // v5.14.4: una venta en $0 (regalo, muestra) no lleva pagos.
+  const sinCargo = total === 0;
+  if (!sinCargo && (!req.pagos || !req.pagos.length)) throw err400('Falta indicar como se paga la venta.');
   const porMedio = {}; let valeNumero = null;
-  for (const p of req.pagos) {
+  for (const p of (req.pagos || [])) {
     const medio = String(p.medio || '').trim().toUpperCase();
     if (!MEDIO_PAGO[medio]) throw err400('Medio de pago invalido: ' + p.medio);
     const monto = r2(p.monto);
@@ -506,7 +517,7 @@ function cobrar(req) {
     porMedio[medio] = r2((porMedio[medio] || 0) + monto);
   }
   const medios = ['EFECTIVO', 'TARJETA', 'TRANSFERENCIA', 'VALE'].filter(k => porMedio[k] !== undefined);
-  if (!medios.length) throw err400('Falta indicar como se paga la venta.');
+  if (!medios.length && !sinCargo) throw err400('Falta indicar como se paga la venta.');
   const suma = r2(sumar(medios, k => porMedio[k]));
   if (suma !== total) throw err400('Los pagos suman ' + plano2(suma) + ' y el total es ' + plano2(total) + '.');
   if ((porMedio.VALE || 0) > 0) {
@@ -540,6 +551,10 @@ function anularVenta(id, req) {
   if (v.estado === 'ANULADA') throw err409('La venta #' + v.numero + ' ya estaba anulada.');
   if (!req || enBlanco(req.motivo)) throw err400('Escribí el motivo de la anulación.');
   if (enBlanco(req.responsable)) throw err400('Elegí quién anula la venta.');
+  // v5.14.4: una venta de un turno ya cerrado solo la anula un administrador.
+  const turnoVenta = v.turnoId != null ? porId('turnos', v.turnoId) : null;
+  if (turnoVenta && turnoVenta.estado !== 'ABIERTO' && !esAdmin())
+    throw err403('La venta #' + v.numero + ' es de un turno ya cerrado: la tiene que anular un administrador.');
   if (D.devoluciones.some(d => d.ventaOrigenId === v.id)) throw err409('No se puede anular una venta que ya tiene devolucion/cambio.');
   const enEfectivo = sumar(v.pagos.filter(p => p.medio === 'EFECTIVO'), p => p.monto);
   let turnoDestino = null;
@@ -765,7 +780,7 @@ const bajoStock = () => D.articulos.filter(a => a.activo === true && a.controlaS
   .sort((x, y) => x.stock - y.stock || porDescripcion(x, y));
 function articuloBuscar(id) { const a = porId('articulos', id); if (!a) throw err404('No existe el articulo ' + id); return a; }
 const ALICUOTAS = [0, 2.5, 5, 10.5, 21, 27];
-function validarAlicuota(v) { if (v === null || v === undefined) return; if (!ALICUOTAS.includes(Number(v))) throw err400('La alícuota de IVA tiene que ser una de las de ARCA: 0, 2,5, 5, 10,5, 21 o 27.'); }
+function validarAlicuota(v) { if (v === null || v === undefined) return; if (!ALICUOTAS.includes(Number(v))) throw err400('La alícuota de IVA tiene que ser una de estas: 0, 2,5, 5, 10,5, 21 o 27.'); }
 function aplicarArticulo(req, a, idActual) {
   if (enBlanco(req.descripcion)) throw err400('La descripcion es obligatoria');
   a.descripcion = req.descripcion.trim();
@@ -985,6 +1000,12 @@ ruta('POST', '/clientes', (m, q, b) => {
   b = b || {};
   const nombre = clienteNombre(b.nombre), cuit = cuitOpcional(b.cuit), email = clienteEmail(b.email);
   clienteDuplicado(nombre, null, b.confirmarDuplicado);
+  // v5.14.4: si hay alguien dado de baja con ese nombre, se ofrece reactivarlo.
+  if (b.confirmarDuplicado !== true) {
+    const viejo = D.clientes.filter(x => x.activo !== true && x.nombre.toLowerCase() === nombre.toLowerCase()).sort((x, y) => x.id - y.id)[0];
+    if (viejo) throw err409('[CLIENTE_DE_BAJA:' + viejo.id + '] Hay un cliente dado de baja que se llama "' + viejo.nombre + '"'
+      + (enBlanco(viejo.telefono) ? '' : ' (tel. ' + viejo.telefono + ')') + '.');
+  }
   const c = { id: nuevoId('cliente'), nombre, telefono: b.telefono ?? null, direccion: b.direccion ?? null, email, cuit, condicionIva: b.condicionIva ?? null, activo: true };
   D.clientes.push(c);
   return RESP(201, clienteDTO(c));
@@ -998,6 +1019,7 @@ ruta('PUT', '/clientes/{id}', (m, q, b) => {
   Object.assign(c, { nombre, telefono: b.telefono ?? null, direccion: b.direccion ?? null, email: clienteEmail(b.email), cuit: cuitOpcional(b.cuit), condicionIva: b.condicionIva ?? null });
   return clienteDTO(c);
 });
+ruta('POST', '/clientes/{id}/reactivar', m => { const c = porId('clientes', m[1]); if (!c) throw err404('No existe el cliente ' + m[1]); c.activo = true; return clienteDTO(c); });
 ruta('DELETE', '/clientes/{id}', m => { const c = porId('clientes', m[1]); if (!c) throw err404('No existe el cliente ' + m[1]); c.activo = false; return RESP(204, null); });
 
 /* =====================================================================
@@ -1080,6 +1102,7 @@ function registrarIngreso(req) {
     const a = item.articuloId != null ? buscarArticuloRenglon(item.articuloId) : crearDesdeCompra(item.nuevo);
     const cantidad = r3(item.cantidad);
     if (cantidad <= 0) throw err400('La cantidad de "' + a.descripcion + '" tiene que ser mayor a cero.');
+    exigirEnteroSiPorUnidad(a, cantidad);
     const costo = r2(item.costoUnitario);
     if (costo < 0) throw err400('El costo de "' + a.descripcion + '" no puede ser negativo.');
     return { a, item, d: { id: nuevoId('ingresoDetalle'), articuloId: a.id, descripcion: a.descripcion, cantidad, costoUnitario: costo, subtotal: r2(costo * cantidad) } };
@@ -1103,6 +1126,11 @@ function registrarIngreso(req) {
   D.ingresos.push(ing);
   renglones.forEach(({ a, d }) => stockMovimiento(a, 'INGRESO', d.cantidad, 'Compra #' + ing.id + (ing.proveedor ? ' - ' + ing.proveedor : ''), null, ing));
   return ingresoDTO(ing, false);
+}
+// v5.14.4: lo que se vende por unidad no se parte (compras, correcciones, ajustes y salidas).
+function exigirEnteroSiPorUnidad(a, cantidad) {
+  if (a && a.unidadMedida === 'UNIDAD' && !Number.isInteger(r3(cantidad)))
+    throw err400('"' + a.descripcion + '" se vende por unidad: la cantidad tiene que ser un número entero.');
 }
 ruta('POST', '/stock/ingresos', (m, q, b) => RESP(201, registrarIngreso(b || {})));
 ruta('GET', '/stock/ingresos', (m, q) => {
@@ -1144,6 +1172,7 @@ ruta('PUT', '/stock/ingresos/{id}', (m, q, b) => {
     const cv = d.cantidad, kv = d.costoUnitario;
     const cn = it.cantidad == null ? cv : r3(it.cantidad), kn = it.costoUnitario == null ? kv : r2(it.costoUnitario);
     if (cn <= 0) throw err400('La cantidad de "' + d.descripcion + '" tiene que ser mayor a cero.');
+    exigirEnteroSiPorUnidad(d.articuloId ? porId('articulos', d.articuloId) : null, cn);
     if (kn < 0) throw err400('El costo de "' + d.descripcion + '" no puede ser negativo.');
     const cc = cn !== cv, ck = kn !== kv;
     if (cc || ck) {
@@ -1156,6 +1185,17 @@ ruta('PUT', '/stock/ingresos/{id}', (m, q, b) => {
     d.cantidad = cn; d.costoUnitario = kn;
   });
   if (!cambios.length) throw err400('No cambiaste nada: la cantidad y el costo son los mismos que ya estaban.');
+  // v5.14.4: si el stock queda en negativo, se avisa y se pide confirmación (como en la venta).
+  if (b.confirmarSinStock !== true) {
+    const negativos = [];
+    deltas.forEach(([d, delta]) => {
+      const a = d.articuloId ? porId('articulos', d.articuloId) : null;
+      if (!a || delta >= 0 || a.controlaStock !== true) return;
+      const actual = num(a.stock), queda = r3(actual + delta);
+      if (queda < 0) negativos.push('"' + a.descripcion + '": hay ' + plano(actual) + ' y el stock quedaria en ' + plano(queda));
+    });
+    if (negativos.length) throw err409('[SIN_STOCK] ' + negativos.join('; ') + '.');
+  }
   ing.detalles.forEach(d => { d.subtotal = r2(d.costoUnitario * d.cantidad); });
   repartirGastos(ing.detalles, r2(ing.costoEnvio + ing.otrosGastos), ing.repartioGastos === true, ing.metodoProrrateo || 'POR_UNIDADES');
   const sub = r2(sumar(ing.detalles, d => d.subtotal));
@@ -1178,6 +1218,7 @@ ruta('POST', '/stock/ajustes', (m, q, b) => {
     if (a.controlaStock !== true) throw err400('"' + a.descripcion + '" es un servicio: los servicios no llevan stock.');
     const real = r3(it.stockReal);
     if (real < 0) throw err400('El stock contado de "' + a.descripcion + '" no puede ser negativo.');
+    exigirEnteroSiPorUnidad(a, real);
     const dif = r3(real - num(a.stock));
     if (dif === 0) { r.sinCambios++; return; }
     const mov = stockMovimiento(a, 'AJUSTE', dif, b.motivo.trim());
@@ -1202,6 +1243,7 @@ ruta('POST', '/stock/salidas', (m, q, b) => {
     if (a.controlaStock !== true) throw err400('"' + a.descripcion + '" es un servicio: no tiene mercadería que dar de baja.');
     const cant = r3(it.cantidad);
     if (cant <= 0) throw err400('La cantidad de "' + a.descripcion + '" tiene que ser mayor a cero.');
+    exigirEnteroSiPorUnidad(a, cant);
     const hay = num(a.stock);
     if (cant > hay) throw err409('De "' + a.descripcion + '" hay ' + plano(Math.max(0, hay)) + ' y querés dar de baja ' + plano(cant) + '. Si el stock del sistema está mal, corregilo primero con un ajuste por recuento.');
     const mov = stockMovimiento(a, 'SALIDA', -cant, texto);
@@ -1457,6 +1499,11 @@ function registrarDevolucion(req) {
       aVale = -dev.diferencia; dev.montoVale = aVale; conVale = true;
     } else dev.montoVale = 0;
   }
+  // v5.14.4: si sale efectivo del cajón, avisar antes si no alcanza (como el retiro).
+  let salidaEfectivo = 0;
+  if (dev.montoReintegrado > 0 && dev.medioReintegro === 'EFECTIVO') salidaEfectivo = dev.montoReintegrado;
+  if (dev.montoCobradoDiferencia > 0 && dev.medioCobroDiferencia === 'EFECTIVO') salidaEfectivo = r2(salidaEfectivo - dev.montoCobradoDiferencia);
+  verificarCajon(turno, salidaEfectivo, req.confirmarSaldoNegativo, 'La devolución en efectivo');
   dev.numero = contador('devolucion');
   dev.id = nuevoId('devolucion');
   D.devoluciones.push(dev);
@@ -1567,7 +1614,9 @@ function reporteVentas(desde, hasta, detalle) {
   const devs = D.devoluciones.filter(x => x.fechaHora >= d && x.fechaHora <= h);
   r.totalDevuelto = r2(sumar(devs, x => x.montoDevuelto)); r.totalNuevoEnCambios = r2(sumar(devs, x => x.montoNuevo));
   r.totalNeto = r2(r.total - r.totalDevuelto + r.totalNuevoEnCambios);
-  if (r.cantidadVentas > 0) r.ticketPromedio = r2(r.total / r.cantidadVentas);
+  // v5.14.4: el ticket promedio cuenta solo las ventas con importe (un regalo en $0 no lo baja).
+  const conImporte = cobradas.filter(v => v.total > 0).length;
+  if (conImporte > 0) r.ticketPromedio = r2(r.total / conImporte);
   const pm = {};
   cobradas.forEach(v => v.pagos.forEach(p => { pm[p.medio] = (pm[p.medio] || 0) + p.monto; }));
   r.totalEfectivo = r2(pm.EFECTIVO || 0); r.totalTarjeta = r2(pm.TARJETA || 0); r.totalTransferencia = r2(pm.TRANSFERENCIA || 0); r.totalVale = r2(pm.VALE || 0);
@@ -1654,7 +1703,7 @@ ruta('GET', '/reportes/ventas.csv', (m, q) => {
 });
 ruta('GET', '/reportes/ranking.csv', (m, q) => {
   validarRango(q.desde, q.hasta);
-  let sb = csvFila('Puesto', 'Articulo', 'Unidades', 'Facturado', 'Ganancia', 'Participacion %', 'Ventas');
+  let sb = csvFila('Puesto', 'Articulo', 'Unidades', 'Vendido', 'Ganancia', 'Participacion %', 'Ventas');
   ranking(q.desde, q.hasta, 0, q.orden).filas.forEach((f, i) => { sb += csvFila(String(i + 1), csvTexto(f.descripcion), csvNum(f.unidades), csvNum(f.facturado),
     f.ganancia === null ? 'No disponible' : csvNum(f.ganancia), csvNum(f.participacion), String(f.apariciones)); });
   return CSV(sb, 'ranking_' + q.desde + '_a_' + q.hasta + '.csv');
@@ -1678,6 +1727,7 @@ function soloAdmin(metodo, r) {
   if (coincide(r, '/backups')) return true;
   if (coincide(r, '/configuracion')) return !lectura;
   if (coincide(r, '/finanzas')) return true;
+  if (coincide(r, '/stock/precios')) return true; // v5.14.4: precios masivos, solo administrador
   if (coincide(r, '/gastos')) return !lectura;
   if (r.startsWith('/vales/') && r.endsWith('/liquidar')) return true;
   if (coincide(r, '/reportes')) return !r.startsWith('/reportes/turnos/');

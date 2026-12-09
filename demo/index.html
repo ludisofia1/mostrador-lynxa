@@ -145,7 +145,7 @@
       </button>
       <span class="chip chip-alerta solo-arca" id="chipProduccion" hidden
             title="Las facturas que se emiten son REALES, con validez fiscal">Facturas reales</span>
-      <span class="version">v5.14.2</span>
+      <span class="version">v5.14.4</span>
       <button class="btn-icono" id="btnTema" title="Cambiar entre claro y oscuro"
               aria-label="Cambiar tema">◐</button>
     </div>
@@ -356,7 +356,7 @@
         </div>
         <div class="acciones">
           <button class="btn btn-sutil" id="btnRubrosMarcas">Rubros y marcas</button>
-          <button class="btn btn-sutil" id="btnActualizarPrecios">Actualizar precios</button>
+          <button class="btn btn-sutil solo-admin" id="btnActualizarPrecios">Actualizar precios</button>
           <button class="btn btn-principal" id="btnNuevo">Nuevo artículo</button>
         </div>
       </header>
@@ -433,7 +433,7 @@
               <p class="kpi-valor" id="cajaVendido">—</p>
               <p class="kpi-nota" id="cajaCantVentas">—</p>
             </div>
-            <div class="kpi">
+            <div class="kpi solo-arca">
               <p class="kpi-rotulo">Ventas sin IVA</p>
               <p class="kpi-valor" id="cajaRentabilidad">—</p>
               <p class="kpi-nota">Vendido menos IVA</p>
@@ -544,7 +544,8 @@
         <div class="campo" style="max-width:220px">
           <label for="cambioVentaNumero">N° de venta</label>
           <input type="number" id="cambioVentaNumero" class="num" placeholder="Si la tenés a mano" autocomplete="off">
-          <p class="pista">Buscá directo: no hace falta apretar nada más.</p>
+          <p class="pista">Busca solo al escribirlo, o con Enter.</p>
+          <p class="pista" id="cambioVentaInfo"></p>
         </div>
 
         <div class="buscador buscador-pos" style="position:relative;max-width:420px;margin-top:10px">
@@ -558,7 +559,7 @@
           <div class="campo" style="max-width:220px;margin-top:10px" id="campoMesArticulo">
             <label for="cambioMesArticulo">Mes (opcional, si son muchas ventas)</label>
             <input type="month" id="cambioMesArticulo">
-            <p class="pista">Dejalo vacío para ver las últimas 30. Elegí un mes y tocá "Buscar" para ese mes puntual.</p>
+            <p class="pista">Dejalo vacío para ver las últimas 30 del producto. Elegí un mes y tocá "Buscar" para ese mes puntual.</p>
           </div>
           <div class="campo" style="align-self:end;margin-top:10px">
             <button class="btn btn-sutil" id="btnBuscarVentaCambio">Buscar</button>
@@ -581,8 +582,6 @@
             <tbody id="tablaCambioResultadosVentas"></tbody>
           </table>
         </div>
-
-        <p class="pista" id="cambioVentaInfo"></p>
 
         <!-- Por defecto no se ve nada más que la búsqueda de arriba: todo
              lo demás (qué querés hacer, cliente, motivo, lo que trae, lo
@@ -1418,7 +1417,7 @@
         <div class="reporte" id="reporte-ventas">
           <div class="kpis">
             <div class="kpi">
-              <p class="kpi-rotulo">Facturado</p>
+              <p class="kpi-rotulo">Vendido</p>
               <p class="kpi-valor" id="repTotal">—</p>
               <p class="kpi-nota" id="repCantVentas">—</p>
               <p class="kpi-nota" id="repNeto"></p>
@@ -1450,7 +1449,7 @@
             <button class="btn btn-sutil" id="btnCsvVentas">Exportar a Excel</button>
           </div>
           <p class="ayuda" style="margin:-4px 0 12px">
-            La última columna muestra qué parte del total facturado en el
+            La última columna muestra qué parte del total vendido en el
             período cae en cada día. Con un solo día siempre da 100%.
           </p>
           <div class="tabla-marco">
@@ -1459,7 +1458,7 @@
                 <tr>
                   <th>Día</th>
                   <th class="num">Ventas</th>
-                  <th class="num">Facturado</th>
+                  <th class="num">Vendido</th>
                   <th class="num">% del período</th>
                 </tr>
               </thead>
@@ -1504,7 +1503,7 @@
             <label for="rankingOrden">Ordenar por</label>
             <select id="rankingOrden">
               <option value="UNIDADES">Unidades vendidas</option>
-              <option value="FACTURADO">Facturado</option>
+              <option value="FACTURADO">Vendido</option>
               <option value="GANANCIA">Ganancia</option>
             </select>
             <p class="pista">La ganancia usa el costo que tenía cada artículo el día de la venta. Las ventas anteriores a la versión 5.12.2 no guardaron ese costo: sus artículos figuran como "No disponible".</p>
@@ -1516,7 +1515,7 @@
                   <th class="num">#</th>
                   <th class="col-descripcion">Artículo</th>
                   <th class="num">Unidades</th>
-                  <th class="num">Facturado</th>
+                  <th class="num">Vendido</th>
                   <th class="num">Ganancia</th>
                   <th class="num">% del período</th>
                 </tr>
@@ -1646,7 +1645,7 @@
                 <tr>
                   <th class="col-descripcion">Artículo</th>
                   <th class="num">Unidades</th>
-                  <th class="num">Facturado</th>
+                  <th class="num">Vendido</th>
                   <th class="num">Ventas</th>
                 </tr>
               </thead>
@@ -1797,7 +1796,7 @@
             <label for="cfgCuit">CUIT</label>
             <input type="text" id="cfgCuit" placeholder="30-00000000-0" autocomplete="off">
           </div>
-          <div class="campo">
+          <div class="campo solo-arca">
             <label for="cfgCondicionIva">Condición frente al IVA</label>
             <select id="cfgCondicionIva">
               <option value="">Sin especificar</option>
@@ -2325,14 +2324,14 @@
           <label for="fVenta">Precio de venta</label>
           <input type="number" id="fVenta" step="0.01" min="0" value="0" autocomplete="off">
         </div>
-        <div class="campo">
+        <div class="campo solo-arca">
           <label for="fAlicuotaIva">Alícuota de IVA</label>
           <input type="number" id="fAlicuotaIva" step="0.1" min="0" max="27" list="listaAlicuotasIva" placeholder="Usa la del rubro, o 21%" autocomplete="off">
           <datalist id="listaAlicuotasIva">
             <option value="0"></option><option value="2.5"></option><option value="5"></option>
             <option value="10.5"></option><option value="21"></option><option value="27"></option>
           </datalist>
-          <p class="ayuda">Solo las de ARCA: 0, 2,5, 5, 10,5, 21 o 27. No afecta el precio de venta.</p>
+          <p class="ayuda">Alícuotas válidas: 0, 2,5, 5, 10,5, 21 o 27. No afecta el precio de venta.</p>
         </div>
 
         <div class="campo">
@@ -2673,7 +2672,7 @@
             <label for="puCuit">CUIT</label>
             <input type="text" id="puCuit" inputmode="numeric" autocomplete="off" placeholder="20-12345678-6">
           </div>
-          <div class="campo">
+          <div class="campo solo-arca">
             <label for="puCondicion">Condición frente al IVA</label>
             <select id="puCondicion">
               <option value="">Sin especificar</option>
@@ -3247,14 +3246,14 @@
             <input type="text" id="catNuevoRubro" placeholder="Nombre del rubro nuevo" autocomplete="off">
             <input type="number" id="catNuevoRubroMargen" class="celda-input chica" step="1"
                    placeholder="%" title="Ganancia sugerida (opcional)">
-            <input type="number" id="catNuevoRubroAlicuota" class="celda-input chica" step="0.1" min="0" max="27"
+            <input type="number" id="catNuevoRubroAlicuota" class="celda-input chica solo-arca" step="0.1" min="0" max="27"
                    list="listaAlicuotasIva" placeholder="IVA %" title="Alícuota de IVA sugerida (opcional): 0, 2,5, 5, 10,5, 21 o 27">
             <button class="btn btn-sutil" id="btnAgregarRubro">Agregar</button>
           </div>
           <p class="ayuda" style="margin:-4px 0 12px">
-            El primer % es la ganancia sugerida para ese rubro (opcional, se
-            usa al cargar compras para calcular solo el precio de venta). El
-            segundo es la alícuota de IVA sugerida (opcional). Los dos se pueden cargar ahora o
+            El % es la ganancia sugerida para ese rubro (opcional, se
+            usa al cargar compras para calcular solo el precio de venta).<span class="solo-arca"> El
+            casillero "IVA %" es la alícuota de IVA sugerida (opcional).</span> Se puede cargar ahora o
             después.
           </p>
           <div class="lista-catalogo" id="listaRubros"></div>
@@ -3694,9 +3693,9 @@
         </div>
         <div class="campo">
           <label for="clCuit">CUIT</label>
-          <input type="text" id="clCuit" placeholder="Opcional, para facturar" autocomplete="off">
+          <input type="text" id="clCuit" placeholder="Opcional" autocomplete="off">
         </div>
-        <div class="campo">
+        <div class="campo solo-arca">
           <label for="clCondicionIva">Condición frente al IVA</label>
           <select id="clCondicionIva">
             <option value="">Sin especificar</option>

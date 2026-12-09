@@ -3438,3 +3438,13 @@ input[type="password"]::-ms-reveal { display: none; }
 .precio-carrito:hover, .precio-carrito:focus-visible { border-color: var(--accent-borde); background: var(--accent-suave); outline: none; }
 .precio-carrito-lapiz { font-size: .85em; opacity: .45; }
 .precio-carrito:hover .precio-carrito-lapiz { opacity: 1; color: var(--accent); }
+
+/* v5.14.4: "No se encontró la venta" en Cambios se ve como aviso, no como pista gris */
+.pista.pista-error { color: var(--alerta); font-weight: 600; }
+
+/* v5.14.4: los avisos van por encima de todos los cuadros. Antes quedaban DETRAS de la
+   pantalla de licencia (z-index 260) y del "¿Seguro?" (300): si la licencia no se podia
+   activar, el motivo no se veia y parecia que el boton no hacia nada. */
+.aviso { z-index: 400; pointer-events: none; }
+/* (pointer-events: none) el cartel se ve pero deja pasar los clics: si queda encima del
+   boton "Confirmar" de una ventana, el boton igual funciona. El cartel no tiene botones. */

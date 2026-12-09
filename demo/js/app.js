@@ -442,6 +442,38 @@ async function pedirConfirmandoSaldo(url, cuerpo) {
   }
 }
 
+/**
+ * v5.14.4: manda un pedido y, si el servidor pide confirmar algo (stock o cajón en
+ * negativo), lo pregunta y lo reenvía confirmado. Puede pedir las dos cosas, una
+ * después de la otra. Devuelve la respuesta, o CANCELADO si la persona no quiso seguir.
+ */
+const PREGUNTAS_CONFIRMACION = {
+  '[SIN_STOCK]': { campo: 'confirmarSinStock', titulo: 'El stock queda en negativo',
+    texto: 'El stock va a quedar en negativo. ¿Seguís igual?' },
+  '[SALDO_NEGATIVO]': { campo: 'confirmarSaldoNegativo', titulo: 'El cajón queda en negativo',
+    texto: 'Puede pasar si se sacó plata del cajón sin anotarla. ¿Seguís igual?' }
+};
+async function pedirConfirmando(url, metodo, cuerpo) {
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      return await pedir(url, { method: metodo, body: JSON.stringify(cuerpo) });
+    } catch (e) {
+      const msg = String(e.message || '');
+      const etiqueta = e.status === 409 && Object.keys(PREGUNTAS_CONFIRMACION).find(t => msg.startsWith(t));
+      if (!etiqueta) throw e;
+      const p = PREGUNTAS_CONFIRMACION[etiqueta];
+      if (cuerpo[p.campo]) throw e;
+      const detalle = msg.replace(etiqueta, '').trim()
+        .replace(/\$(-?\d+(?:\.\d+)?)/g, (_, n) => pesos(n, true));
+      if (!await confirmar(detalle + '\n\n' + p.texto, { titulo: p.titulo, aceptar: 'Sí, seguir' })) {
+        return CANCELADO;
+      }
+      cuerpo = { ...cuerpo, [p.campo]: true };
+    }
+  }
+  throw new Error('No se pudo completar la operación.');
+}
+
 function avisar(mensaje, esError = false, duracion = 3200) {
   document.querySelectorAll('.aviso').forEach(a => a.remove());
   const div = document.createElement('div');
@@ -717,7 +749,7 @@ function iniciarMenuMovil() {
 }
 
 /** Encabezados que son importes: en la tarjeta salen en negrita. */
-const ETIQUETAS_MONTO = /^(monto|total|subtotal|saldo|total vendido|facturado|diferencia|neto|iva|esperado|contado|costo|venta|precio|pagado|ganancia)$/i;
+const ETIQUETAS_MONTO = /^(monto|total|subtotal|saldo|total vendido|vendido|facturado|diferencia|neto|iva|esperado|contado|costo|venta|precio|pagado|ganancia)$/i;
 
 function etiquetarTablaTarjetas(tabla, etiquetas) {
   const cuerpo = tabla.tBodies[0];
@@ -814,7 +846,7 @@ const SUBTITULOS_SECCION = {
     movimientos: 'Todo lo que entró y salió de efectivo y digital'
   },
   reportes: {
-    ventas: 'Lo facturado, día por día',
+    ventas: 'Lo vendido, día por día',
     ranking: 'Qué artículos se venden más',
     valorizado: 'Cuánto vale la mercadería que tenés',
     reposicion: 'Qué hay que volver a comprar',
@@ -959,6 +991,11 @@ async function arrancarSesion() {
     estado.publico = publico;
     // v5.12.8: version sin ARCA (instalada en el comercio): se esconde todo lo de facturacion.
     document.documentElement.classList.toggle('sin-arca', publico.arca === false);
+    // v5.14.3: sin ARCA, el rol Administrador no menciona la facturacion.
+    if (publico.arca === false) {
+      const rolAdmin = document.querySelector('#usrRol option[value="ADMIN"]');
+      if (rolAdmin) rolAdmin.textContent = 'Administrador: además maneja usuarios, copias, finanzas, reportes y gastos';
+    }
     // v5.12.7: la pantalla de entrada usa el tema del comercio (antes quedaba en
     // claro hasta entrar). Si en este aparato se eligio claro u oscuro, manda eso.
     if (!estado.config) {
@@ -2966,9 +3003,8 @@ async function liquidarVale(numero, medio) {
     return;
   }
   try {
-    await pedir(API + '/vales/' + numero + '/liquidar', {
-      method: 'POST', body: JSON.stringify({ medio })
-    });
+    const r = await pedirConfirmando(API + '/vales/' + numero + '/liquidar', 'POST', { medio });
+    if (r === CANCELADO) return;
     avisar('Vale #' + numero + ' liquidado.');
     valeAportesAbierto = null;
     await cargarValesActivos();
@@ -3193,7 +3229,8 @@ function refrescarCobro() {
       ' de más, pero no hay efectivo para dar vuelto. Ajustá los montos.';
     saldo.classList.add('falta');
   } else {
-    saldo.textContent = 'Los pagos cubren el total';
+    // v5.14.4: una venta en $0 (regalo, muestra) se puede registrar sin pagos.
+    saldo.textContent = t.total === 0 ? 'Venta sin cargo: no hace falta cobrar nada' : 'Los pagos cubren el total';
     saldo.classList.add('ok');
     puedeCobrar = true;
   }
@@ -3203,7 +3240,7 @@ function refrescarCobro() {
   cajaVuelto.hidden = (vuelto <= 0);
   document.getElementById('cobroVuelto').textContent = pesos(vuelto, true);
 
-  document.getElementById('btnConfirmarCobro').disabled = !puedeCobrar || t.total <= 0;
+  document.getElementById('btnConfirmarCobro').disabled = !puedeCobrar || t.total < 0 || !estado.carrito.length;
 
   return { totales: t, pagos, resto, vuelto };
 }
@@ -3280,7 +3317,7 @@ function textoFiscalCliente(c) {
   if (!c) return '';
   const partes = [];
   if (c.cuit) partes.push('CUIT ' + c.cuit);
-  if (c.condicionIva && CONDICION_IVA_ETIQUETA[c.condicionIva]) {
+  if (conArca() && c.condicionIva && CONDICION_IVA_ETIQUETA[c.condicionIva]) {
     partes.push(CONDICION_IVA_ETIQUETA[c.condicionIva]);
   }
   return partes.join(' · ');
@@ -3398,8 +3435,27 @@ async function guardarClienteNuevo() {
         method: 'POST', body: JSON.stringify(cuerpo)
       });
     } catch (e) {
+      // v5.14.4: hay alguien dado de baja con ese nombre: se ofrece reactivarlo
+      // (conserva sus compras y su vale) en vez de crear una ficha nueva.
+      const deBaja = e.status === 409 && /^\[CLIENTE_DE_BAJA:(\d+)\]/.exec(String(e.message));
+      if (deBaja) {
+        const detalle = e.message.replace(deBaja[0], '').trim();
+        if (await confirmar(detalle + '\n\nSi es la misma persona, reactivala: vuelve con sus compras y su vale de antes.',
+            { titulo: 'Cliente dado de baja', aceptar: 'Reactivar' })) {
+          creado = await pedir(API + '/clientes/' + deBaja[1] + '/reactivar', { method: 'POST' });
+          elegirCliente(creado);
+          avisar('"' + creado.nombre + '" reactivado y elegido.');
+          return;
+        }
+        if (!await confirmar('¿Crear un cliente nuevo con el mismo nombre?',
+            { titulo: 'Cliente nuevo', aceptar: 'Crear nuevo' })) {
+          return;
+        }
+        creado = await pedir(API + '/clientes', {
+          method: 'POST', body: JSON.stringify({ ...cuerpo, confirmarDuplicado: true })
+        });
       // Ya hay alguien con ese nombre: se avisa y, si quien carga acepta, se crea igual.
-      if (e.status === 409 && String(e.message).startsWith('[CLIENTE_DUPLICADO]')) {
+      } else if (e.status === 409 && String(e.message).startsWith('[CLIENTE_DUPLICADO]')) {
         const detalle = e.message.replace('[CLIENTE_DUPLICADO]', '').trim();
         if (!await confirmar(detalle + '\n\nSi es la misma persona, buscala en la lista en vez de crearla de nuevo. ¿Crear otro cliente con el mismo nombre?',
             { titulo: 'Ya existe un cliente así', aceptar: 'Crear igual' })) {
@@ -3424,12 +3480,18 @@ async function guardarClienteNuevo() {
    ============================================================= */
 
 function iniciarCambios() {
-  // El botón "Buscar" quedó solo para el filtro de mes (repetir la
-  // última búsqueda por producto acotada a ese mes): el N° de venta ya
-  // busca solo, no necesita que se lo apriete.
+  // v5.14.4: el botón "Buscar" busca por N° de venta si hay uno escrito (es lo que
+  // hace cualquiera); si no, repite la búsqueda por producto en el mes elegido.
   document.getElementById('btnBuscarVentaCambio').addEventListener('click', () => {
-    if (ultimoArticuloBuscadoCambio) buscarVentasPorProducto(ultimoArticuloBuscadoCambio);
-    else avisar('Primero buscá por producto: este botón acota esa búsqueda al mes elegido.', true);
+    if (document.getElementById('cambioVentaNumero').value.trim()) buscarVentaCambio(true);
+    else if (ultimoArticuloBuscadoCambio) buscarVentasPorProducto(ultimoArticuloBuscadoCambio);
+    else avisar('Escribí el N° de venta o buscá por el producto que trae.', true);
+  });
+  document.getElementById('cambioVentaNumero').addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      buscarVentaCambio(true);
+    }
   });
 
   // El N° de venta busca automático apenas se termina de escribir, sin
@@ -3520,9 +3582,10 @@ function iniciarCambios() {
   actualizarResumenCambio();
 }
 
-async function buscarVentaCambio() {
+async function buscarVentaCambio(aPedido = false) {
   const numero = document.getElementById('cambioVentaNumero').value.trim();
   const info = document.getElementById('cambioVentaInfo');
+  info.classList.remove('pista-error');
   if (!numero) { info.textContent = ''; return; }
 
   try {
@@ -3533,7 +3596,9 @@ async function buscarVentaCambio() {
     estado.cambio.ventaPagadaConVale = false;
     estado.cambio.ventaFacturada = false;
     actualizarVisibilidadFormularioCambio();
-    info.textContent = 'No se encontró esa venta.';
+    info.textContent = 'No se encontró la venta #' + numero + '.';
+    info.classList.add('pista-error');
+    if (aPedido) avisar('No se encontró la venta #' + numero + '.', true);
   }
 }
 
@@ -3642,7 +3707,9 @@ function abrirDetalleVenta(v, soloLectura) {
         <td>${escapar(p.medioEtiqueta || p.medio)}${p.valeNumero ? ' (vale #' + p.valeNumero + ')' : ''}</td>
         <td class="num">${pesos(p.monto, true)}</td>
       </tr>`).join('')
-    : '<tr><td colspan="2">Sin pagos registrados.</td></tr>';
+    : (Number(v.total) === 0
+      ? '<tr><td colspan="2">Sin cargo ($ 0): no lleva pagos.</td></tr>'
+      : '<tr><td colspan="2">Sin pagos registrados.</td></tr>');
 
   document.getElementById('mvMotivo').value = '';
   document.getElementById('mvReintegro').value = 0;
@@ -3993,20 +4060,10 @@ async function confirmarResolucion(pref) {
   }
 
   try {
-    let r;
-    try {
-      r = await pedir(API + '/devoluciones', { method: 'POST', body: JSON.stringify(cuerpo) });
-    } catch (e) {
-      // v5.12.6: en un cambio, si no alcanza el stock de lo que se lleva, se pregunta igual que en una venta.
-      if (e.status === 409 && String(e.message).startsWith('[SIN_STOCK]')) {
-        const detalle = e.message.replace('[SIN_STOCK]', '').trim();
-        if (!await confirmar(detalle + '\n\nEl stock va a quedar en negativo. ¿Entregar igual?')) return;
-        cuerpo.confirmarSinStock = true;
-        r = await pedir(API + '/devoluciones', { method: 'POST', body: JSON.stringify(cuerpo) });
-      } else {
-        throw e;
-      }
-    }
+    // v5.12.6: en un cambio, si no alcanza el stock de lo que se lleva, se pregunta igual que en una venta.
+    // v5.14.4: y si el reintegro en efectivo deja el cajón en negativo, también se pregunta.
+    const r = await pedirConfirmando(API + '/devoluciones', 'POST', cuerpo);
+    if (r === CANCELADO) return;
     let msg = (c.tipo === 'CAMBIO' ? 'Cambio' : 'Devolución') + ' #' + r.numero + ' registrada.';
     if (r.valeNumero) msg += ' Vale #' + r.valeNumero + ' generado.';
     avisar(msg);
@@ -4482,6 +4539,12 @@ function limpiarCambio() {
 
 async function confirmarCobro() {
   const info = refrescarCobro();
+  // v5.14.4: una venta en $0 (regalo, muestra) se registra sin pagos, para que quede la salida de stock.
+  if (Number(info.totales.total) === 0 && !await confirmar(
+      'Esta venta es sin cargo ($ 0). Se registra igual y descuenta el stock. ¿Seguís?',
+      { titulo: 'Venta sin cargo', aceptar: 'Sí, registrar' })) {
+    return;
+  }
   // Se puede cobrar si cubre el total (resto 0) o si hay vuelto en
   // efectivo (resto negativo con efectivo suficiente). Si falta, no.
   if (info.resto > 0) {
@@ -5248,7 +5311,9 @@ function abrirCierre() {
   document.getElementById('cierreEsperado').textContent = pesos(esperado, true);
   document.getElementById('cierreContado').value = '';
   document.getElementById('cierreObs').value = '';
-  document.getElementById('cierreDiferencia').textContent = pesos(0, true);
+  // v5.14.4: hasta que se escribe lo contado no hay diferencia que mostrar.
+  document.getElementById('cierreDiferencia').textContent = '—';
+  document.getElementById('cierreDiferencia').classList.remove('monto-negativo');
   document.getElementById('veloCierre').hidden = false;
   document.getElementById('cierreContado').focus();
 }
@@ -5260,9 +5325,14 @@ function cerrarCierre() {
 function refrescarDiferencia() {
   if (!estado.turno) return;
   const esperado = Number(estado.turno.efectivoEsperado || 0);
+  const el = document.getElementById('cierreDiferencia');
+  if (document.getElementById('cierreContado').value.trim() === '') {
+    el.textContent = '—';
+    el.classList.remove('monto-negativo');
+    return;
+  }
   const contado = r2(numeroDesdeInput(document.getElementById('cierreContado')));
   const dif = r2(contado - esperado);
-  const el = document.getElementById('cierreDiferencia');
   el.textContent = (dif > 0 ? '+' : '') + pesos(dif, true);
   el.classList.toggle('monto-negativo', dif !== 0);
 }
@@ -5431,7 +5501,7 @@ function resumenArticulos(v) {
 
 function resumenPagos(v) {
   const pagos = (v.pagos || []).filter(p => Number(p.monto) > 0);
-  if (!pagos.length) return '—';
+  if (!pagos.length) return Number(v.total) === 0 ? 'Sin cargo' : '—';
   return '<div class="mini-pago">' +
     pagos.map(p => {
       const etiqueta = p.medio === 'VALE' && p.valeNumero ? 'Vale #' + p.valeNumero : p.medioEtiqueta;
@@ -6802,10 +6872,8 @@ async function guardarCorreccionIngreso() {
   const btn = document.getElementById('btnGuardarCorregirIngreso');
   btn.disabled = true;
   try {
-    await pedir(API + '/stock/ingresos/' + ingresoId, {
-      method: 'PUT',
-      body: JSON.stringify({ motivo, responsable, items })
-    });
+    const r = await pedirConfirmando(API + '/stock/ingresos/' + ingresoId, 'PUT', { motivo, responsable, items });
+    if (r === CANCELADO) return;
     cerrarCorregirIngreso();
     avisar('Compra corregida.');
     await cargarIngresos();
@@ -8766,9 +8834,9 @@ function pintarListaCatalogo(tipo, lista) {
       ${tipo === 'rubro' ? `<input type="number" class="celda-input chica" step="1"
               data-margen value="${x.margenSugerido != null ? x.margenSugerido : ''}"
               placeholder="%" title="Ganancia sugerida para este rubro">` : ''}
-      ${tipo === 'rubro' ? `<input type="number" class="celda-input chica" step="0.1" min="0" max="100"
+      ${tipo === 'rubro' ? `<input type="number" class="celda-input chica solo-arca" step="0.1" min="0" max="100"
               data-alicuota value="${x.alicuotaIvaSugerida != null ? x.alicuotaIvaSugerida : ''}"
-              placeholder="IVA %" title="Alícuota de IVA sugerida para este rubro (para facturar con ARCA)">` : ''}
+              placeholder="IVA %" title="Alícuota de IVA sugerida para este rubro">` : ''}
       <span class="uso">${x.enUso ? x.enUso + (x.enUso === 1 ? ' art.' : ' arts.') : 'sin uso'}</span>
       <button class="btn-icono btn-peligro" data-borrar
               title="${x.enUsoTotal ? 'Está en uso: no se puede borrar' : 'Borrar'}"
@@ -9463,7 +9531,7 @@ function pintarLicencia() {
   if (l && l.negocio) {
     filas.push(['Negocio', l.negocio]);
     if (l.cuit) filas.push(['CUIT', l.cuit]);
-    filas.push(['Versión', l.conArca ? 'Con facturación electrónica (ARCA)' : 'Sin ARCA']);
+    filas.push(['Versión', l.conArca ? 'Con facturación electrónica (ARCA)' : 'mostrador lynxa']);
     filas.push(['Tipo', !l.vence ? 'Pago único, sin vencimiento'
       : l.alVencer === 'BLOQUEAR' ? 'Abono, válida hasta el ' + fechaCorta(l.vence)
         : 'Pago único, mantenimiento hasta el ' + fechaCorta(l.vence)]);
@@ -9690,6 +9758,7 @@ async function cargarDatos() {
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
+
 
 
 /* Demo: botones para entrar con un usuario de ejemplo. */
