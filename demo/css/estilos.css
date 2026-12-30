@@ -3448,3 +3448,29 @@ input[type="password"]::-ms-reveal { display: none; }
 .aviso { z-index: 400; pointer-events: none; }
 /* (pointer-events: none) el cartel se ve pero deja pasar los clics: si queda encima del
    boton "Confirmar" de una ventana, el boton igual funciona. El cartel no tiene botones. */
+
+/* v5.14.5: en el celular, "Iniciar sesion" es una tarjeta centrada con aire
+   alrededor (antes ocupaba toda la pantalla, pegada arriba, y abajo quedaba una
+   franja de otro color). Solo la pantalla de entrada; el primer uso no cambia. */
+@media (max-width: 640px) {
+  #veloLogin {
+    padding: 24px 18px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    background: var(--superficie);
+  }
+  #veloLogin .pu-tarjeta {
+    min-height: 0 !important;
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.07);
+    margin: auto;
+  }
+  #veloLogin .pu-cabecera { padding: 30px 24px 0; text-align: center; }
+  #veloLogin .pu-marca { justify-content: center; margin-bottom: 14px; }
+  #veloLogin .pu-cabecera h3 { font-size: 24px; }
+  #veloLogin .pu-cuerpo { padding: 22px 24px 4px; }
+  #veloLogin .pu-pie { padding: 16px 24px 8px; }
+  #veloLogin .firma-login { padding: 10px 20px 20px; }
+}
